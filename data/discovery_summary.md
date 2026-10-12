@@ -1,6 +1,6 @@
 ## 🔍 Data Journal Discovery Results
 
-Generated: 2026-10-05T13:28:06.294182
+Generated: 2026-10-12T14:21:09.920902
 
 ### Verified Candidates (300)
 
