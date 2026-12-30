@@ -48,7 +48,7 @@ UA = "DataJournalRegistry/1.0 (https://github.com/harrytyp/data-journals)"
 API_BASE = "https://api.openalex.org"
 PHRASES = ["data descriptor", "data paper", "data article", "data note"]
 PER_PAGE = 200
-MAX_PAGES_PER_PHRASE = 30
+MAX_PAGES_PER_PHRASE = 500
 
 
 def normalize_title(s):
@@ -108,28 +108,31 @@ def discover_phrase_groups():
     """Return {source_id: {"name": ..., "hits": {phrase: count}}}."""
     groups = {}
     for phrase in PHRASES:
-        page = 1
+        cursor = "*"
         got = 0
-        while page <= MAX_PAGES_PER_PHRASE:
+        pages = 0
+        while cursor and pages < MAX_PAGES_PER_PHRASE:
             data = api_get("/works", {
                 "filter": f'title_and_abstract.search:"{phrase}"',
-                "group_by": "primary_location.source.id",
+                "select": "id,primary_location",
                 "per-page": PER_PAGE,
-                "page": page,
+                "cursor": cursor,
             })
-            bucket = data.get("group_by", [])
-            for g in bucket:
-                sid = (g.get("key") or "").split("/")[-1]
+            results = data.get("results", [])
+            got += len(results)
+            for w in results:
+                src = (w.get("primary_location") or {}).get("source") or {}
+                sid = (src.get("id") or "").split("/")[-1]
                 if not sid.startswith("S"):
                     continue
-                entry = groups.setdefault(sid, {"name": g.get("key_display_name", ""), "hits": {}})
-                entry["hits"][phrase] = g.get("count", 0)
-            got += len(bucket)
-            if len(bucket) < PER_PAGE:
-                break
-            page += 1
-            time.sleep(0.2)
-        print(f"  '{phrase}': {got} journal group(s)")
+                entry = groups.setdefault(sid, {"name": src.get("display_name", "") or "", "hits": {}})
+                entry["hits"][phrase] = entry["hits"].get(phrase, 0) + 1
+            cursor = (data.get("meta") or {}).get("next_cursor")
+            pages += 1
+            if pages % 20 == 0:
+                print(f"    '{phrase}': {got} works in {pages} pages")
+            time.sleep(0.15)
+        print(f"  '{phrase}': {got} work(s) in {pages} page(s)")
     return groups
 
 
