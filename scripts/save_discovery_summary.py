@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+MAX_ROWS = 100
+
 data_path = Path("data/candidates.json")
 if not data_path.exists():
     print("No candidates.json found, nothing to summarize.")
@@ -12,39 +14,48 @@ if not data_path.exists():
 d = json.loads(data_path.read_text())
 
 generated = d.get("generated", "unknown")
-verified_count = d.get("verified_candidates", 0)
-unverified_count = d.get("unverified_candidates", 0)
+candidates = d.get("candidates", [])
+count = d.get("candidates_count", len(candidates))
+saved = d.get("saved_count", len(candidates))
+min_hits = d.get("min_hits", "?")
+phrases = d.get("phrases", [])
 
 lines = []
-lines.append("## 🔍 Data Journal Discovery Results")
+lines.append("## 🔍 Data Journal Discovery Candidates")
 lines.append("")
 lines.append(f"Generated: {generated}")
 lines.append("")
-lines.append(f"### Verified Candidates ({verified_count})")
+lines.append(f"Method: OpenAlex works phrase search ({', '.join(phrases)}), grouped by journal; "
+             f"min. {min_hits} matching works per journal; journals already in the registry excluded.")
 lines.append("")
-lines.append("| ISSN | Title | Publisher | Source |")
-lines.append("|------|-------|-----------|--------|")
+lines.append(f"### Candidates needing verification ({count}, showing {min(count, MAX_ROWS)})")
+lines.append("")
+lines.append("| ISSN | Journal | Publisher | Data-paper works (descriptor / paper / article / note) | Works | Share % |")
+lines.append("|------|---------|-----------|--------------------------------------------------------|-------|---------|")
 
-for c in d.get("candidates", []):
-    if c.get("verified"):
-        issn = c.get("issn", "?")
-        title = c.get("journal_title", "?")
-        publisher = c.get("publisher", "?")
-        source = c.get("source", "?")
-        lines.append(f"| {issn} | {title} | {publisher} | {source} |")
+for c in candidates[:MAX_ROWS]:
+    issn = c.get("issn", "?")
+    title = (c.get("journal_title") or "?").replace("|", "\\|")
+    publisher = (c.get("publisher") or "?").replace("|", "\\|")
+    hits = c.get("data_paper_hits") or {}
+    hit_str = " / ".join(str(hits.get(p, 0)) for p in phrases) if phrases else "?"
+    works = c.get("works_count", "?")
+    share = c.get("hit_share_pct")
+    share_str = f"{share}" if share is not None else "?"
+    lines.append(f"| {issn} | {title} | {publisher} | {hit_str} | {works} | {share_str} |")
 
-if unverified_count > 0:
+if count > MAX_ROWS:
     lines.append("")
-    lines.append(f"### Unverified Candidates ({unverified_count})")
-    lines.append("")
-    lines.append("These require manual ISSN lookup before they can be verified.")
+    lines.append(f"_… and {count - MAX_ROWS} more in `data/candidates.json`._")
 
 lines.append("")
 lines.append("---")
 lines.append("")
 lines.append("_Run `python scripts/discover_candidates.py` locally for full details._")
-lines.append("_All candidates require manual verification per the CONTRIBUTING.md criteria._")
+lines.append("_All candidates require manual verification per the CONTRIBUTING.md criteria "
+             "(named data-paper article type, peer review, citable). Phrase hits are only a "
+             "pre-filter — they do not prove that a journal offers a data-paper article type._")
 
 body = "\n".join(lines) + "\n"
-Path("data/discovery_summary.md").write_text(body)
+Path("data/discovery_summary.md").write_text(body, encoding="utf-8")
 print(f"Written data/discovery_summary.md ({len(body)} chars)")

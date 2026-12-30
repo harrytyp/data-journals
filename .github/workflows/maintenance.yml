@@ -29,14 +29,17 @@ jobs:
         run: pip install -r scripts/requirements.txt
 
       - name: Run discovery script
-        run: python scripts/discover_candidates.py --max 300
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          OPENALEX_MAILTO: ${{ secrets.OPENALEX_MAILTO }}
+        run: python scripts/discover_candidates.py --min-hits 2 --max 500
 
       - name: Check for new candidates
         id: check
         run: |
-          COUNT=$(python3 -c "import json; d=json.load(open('data/candidates.json')); print(d['verified_candidates'])")
+          COUNT=$(python3 -c "import json; d=json.load(open('data/candidates.json')); print(d.get('candidates_count', 0))")
           echo "count=$COUNT" >> $GITHUB_OUTPUT
-          echo "Found $COUNT verified candidate(s)"
+          echo "Found $COUNT candidate(s) with data-paper evidence (manual verification required)"
 
       - name: Save discovery summary
         if: steps.check.outputs.count != '0'

@@ -1,22 +1,35 @@
 #!/usr/bin/env python3
 """
-Data Journal Discovery via OpenAlex-Vollabzug
+Data Journal Discovery — evidence-based (OpenAlex works phrase search)
 
-Lädt OpenAlex-Sources via API (cursor-basiert),
-filtert auf Journals, bewertet mit einem Signal-basierten Score,
-und gibt Kandidaten aus, die manuell geprüft werden können.
+Instead of scanning the full OpenAlex sources list (which only finds
+library-science journals with "data" in their title), candidates are seeded
+from publications that actually look like data papers: works whose title or
+abstract mentions one of the data-paper article types. The journals behind
+those works are the candidate pool.
+
+Every candidate still requires manual verification against CONTRIBUTING.md
+(named data-paper article type in the author guidelines, peer review,
+citable, pure/mixed).
 
 Usage:
-    python discover_candidates.py [--max N] [--max-pages M]
+    python discover_candidates.py [--min-hits 2] [--max 500]
 
---max:       Stop scanning once we have at least N candidates (default: 300)
---max-pages: Hard limit on API pages to prevent runaway scans (default: 2000)
+--min-hits: minimum number of phrase-hit works for a journal to be listed
+            (default: 2)
+--max:      maximum number of candidates written to data/candidates.json
+            (default: 500)
+
+Environment:
+    OPENALEX_API_KEY  optional OpenAlex API key (free) for a dedicated budget
+    OPENALEX_MAILTO   optional contact e-mail for the OpenAlex polite pool
 """
 
 import argparse
 import csv
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime
@@ -32,268 +45,224 @@ CSV_PATH = os.path.join(ROOT, "data_journals_characteristics.csv")
 CANDIDATES_PATH = os.path.join(ROOT, "data", "candidates.json")
 UA = "DataJournalRegistry/1.0 (https://github.com/harrytyp/data-journals)"
 
+API_BASE = "https://api.openalex.org"
+PHRASES = ["data descriptor", "data paper", "data article", "data note"]
+PER_PAGE = 200
+MAX_PAGES_PER_PHRASE = 30
+
+
+def normalize_title(s):
+    return re.sub(r"[^a-z0-9]", "", (s or "").lower())
+
 
 def load_existing():
-    s = {}
+    """Return (normalized ISSN set, normalized title set) from the registry."""
+    issns = set()
+    titles = set()
     try:
         with open(CSV_PATH, encoding="utf-8") as f:
             for row in csv.DictReader(f):
                 issn = (row.get("ISSN") or "").strip()
                 if issn and issn != "(pending)":
-                    s[issn.replace("-", "").upper()] = row.get("data_journal_type", "?")
+                    issns.add(issn.replace("-", "").upper())
+                title = (row.get("journal_title") or "").strip()
+                if title:
+                    titles.add(normalize_title(title))
     except FileNotFoundError:
         pass
-    return s
+    return issns, titles
 
 
-# Bekannte Verlage, bei denen Data Journals erscheinen
-DJ_PUBLISHERS = [
-    "pensoft", "ubiquity press", "copernicus", "brill", "iop publishing",
-    "iop", "sage publishing", "taylor & francis", "springer nature",
-    "elsevier", "frontiers", "mdpi", "oxford university press",
-    "f1000", "elm", "caltech library", "university of stuttgart",
-    "université de lorraine", "dariah", "wiley", "blackwell",
-]
-
-# Data-Journal-Schlüsselwörter im Titel
-DJ_TITLE_KW = [
-    "data journal", "research data", "data paper", "data brief",
-    "data descriptor", "digital curation", "data intelligence",
-    "scientific data", "geoscience data", "earth system science data",
-    "data in brief", "chemical data", "nuclear data",
-    "astronomical data", "viticulture data", "biodiversity data",
-    "data science", "open data", "big data", "database journal",
-    "data & knowledge", "data and information", "data technologies",
-    "data engineering", "genomic data", "data mining",
-]
-
-# Data-Journal-Topic-Signale (Subfields/Fields)
-DJ_TOPICS = [
-    "research data management", "scientific computing and data",
-    "metadata", "data management", "data curation", "data publishing",
-    "digital curation", "data sharing", "data science",
-    "information science", "library science", "digital libraries",
-]
+class BudgetExhausted(Exception):
+    pass
 
 
-def score_source(src):
-    """Bewertet eine OpenAlex-Source auf Data-Journal-Potential."""
-    name = (src.get("display_name") or "").lower()
-    publisher = (src.get("host_organization_name") or "").lower()
-    topics = [t.get("display_name", "").lower() for t in (src.get("topics") or []) if isinstance(t, dict)]
-    issn_list = src.get("issn") or []
-    source_type = src.get("type", "")
+def api_get(path, params):
+    p = dict(params)
+    if os.environ.get("OPENALEX_MAILTO"):
+        p["mailto"] = os.environ["OPENALEX_MAILTO"]
+    if os.environ.get("OPENALEX_API_KEY"):
+        p["api_key"] = os.environ["OPENALEX_API_KEY"]
+    url = API_BASE + path
+    for attempt in range(4):
+        r = requests.get(url, params=p, headers={"User-Agent": UA}, timeout=60)
+        if r.status_code == 200:
+            return r.json()
+        if r.status_code == 429:
+            body = ""
+            try:
+                body = r.json().get("message", "")
+            except Exception:
+                pass
+            if "budget" in body.lower() or "Insufficient" in body:
+                raise BudgetExhausted(body[:200])
+            wait = min(int(r.headers.get("Retry-After") or 10), 120)
+            print(f"  HTTP 429, waiting {wait}s (attempt {attempt + 1}/4)")
+            time.sleep(wait)
+            continue
+        r.raise_for_status()
+    raise BudgetExhausted("rate limitation (429) persisted")
 
-    if source_type != "journal":
-        return None
-    if not name:
-        return None
-    if not issn_list:
-        return None
 
-    signals = []
-    score = 0.0
-
-    # Signal 1: Data-Journal-Keywords im Titel
-    for kw in DJ_TITLE_KW:
-        if kw in name:
-            signals.append(f"title:{kw}")
-            score += 2.0
-            break  # max 1 Titel-Signal
-
-    # Signal 2: Publisher-Bekanntheit
-    for pub in DJ_PUBLISHERS:
-        if pub in publisher:
-            signals.append(f"pub:{pub}")
-            score += 0.8
-            break
-
-    # Signal 3: Topic-Signale
-    for t in topics:
-        for djt in DJ_TOPICS:
-            if djt in t:
-                signals.append(f"topic:{t[:40]}")
-                score += 0.5
+def discover_phrase_groups():
+    """Return {source_id: {"name": ..., "hits": {phrase: count}}}."""
+    groups = {}
+    for phrase in PHRASES:
+        page = 1
+        got = 0
+        while page <= MAX_PAGES_PER_PHRASE:
+            data = api_get("/works", {
+                "filter": f'title_and_abstract.search:"{phrase}"',
+                "group_by": "primary_location.source.id",
+                "per-page": PER_PAGE,
+                "page": page,
+            })
+            bucket = data.get("group_by", [])
+            for g in bucket:
+                sid = (g.get("key") or "").split("/")[-1]
+                if not sid.startswith("S"):
+                    continue
+                entry = groups.setdefault(sid, {"name": g.get("key_display_name", ""), "hits": {}})
+                entry["hits"][phrase] = g.get("count", 0)
+            got += len(bucket)
+            if len(bucket) < PER_PAGE:
                 break
+            page += 1
+            time.sleep(0.2)
+        print(f"  '{phrase}': {got} journal group(s)")
+    return groups
 
-    # Signal 4: "Data" im Namen + minimum works (nicht zu klein)
-    # Aber nicht: wenn nur "data" im Namen ohne andere Signale
-    if "data" in name and score < 1.0:
-        # Nur aufnehmen, wenn es eindeutig klingt
-        if any(kw in name for kw in ["data", "dataset"]):
-            score += 0.3
-            signals.append("generic:data-in-title")
 
-    # Signal 5: Wenn der Titel "Journal of Data" oder "... Data" enthält
-    if "data" in name and ("journal" in name or "review" in name or "letters" in name):
-        score += 0.5
-        signals.append("pattern:journal-of-data")
-
-    # Mindestschwelle
-    if score >= 1.5:
-        return {
-            "issn": issn_list[0],
-            "journal_title": src.get("display_name", "?"),
-            "publisher": src.get("host_organization_name", "") or "?",
-            "url": src.get("homepage_url", "") or "",
-            "works_count": src.get("works_count", 0) or 0,
-            "type": source_type,
-            "score": round(score, 2),
-            "signals": signals,
+def fetch_sources(sids):
+    """Fetch OpenAlex source metadata for a list of source ids, in batches."""
+    sources = {}
+    sids = list(sids)
+    batch_size = 25
+    for i in range(0, len(sids), batch_size):
+        batch = sids[i:i + batch_size]
+        params = {
+            "filter": "ids.openalex:" + "|".join(batch),
+            "per-page": batch_size,
+            "select": "id,display_name,issn,issn_l,works_count,"
+                      "host_organization_name,homepage_url,type",
         }
-    return None
+        try:
+            data = api_get("/sources", params)
+            for s in data.get("results", []):
+                sources[s["id"].split("/")[-1]] = s
+        except BudgetExhausted:
+            raise
+        except Exception as e:  # unexpected filter syntax -> fall back per id
+            print(f"  warning: source batch {i // batch_size + 1}: {e}")
+            for sid in batch:
+                if sid in sources:
+                    continue
+                try:
+                    sources[sid] = api_get("/sources/" + sid, {})
+                except BudgetExhausted:
+                    raise
+                except Exception as e2:
+                    print(f"  warning: source {sid}: {e2}")
+                time.sleep(0.1)
+        time.sleep(0.2)
+    return sources
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description="Discover data journal candidates via OpenAlex API"
-    )
-    parser.add_argument(
-        "--max", type=int, default=300,
-        help="Stop scanning once we have at least N candidates (default: 300)"
-    )
-    parser.add_argument(
-        "--max-pages", type=int, default=2000,
-        help="Hard limit on API pages to prevent runaway scans (default: 2000)"
-    )
+    parser = argparse.ArgumentParser(description="Discover data-journal candidates (evidence-based)")
+    parser.add_argument("--min-hits", type=int, default=2,
+                        help="minimum number of data-paper-phrase works (default: 2)")
+    parser.add_argument("--max", type=int, default=500,
+                        help="maximum candidates written to candidates.json (default: 500)")
     args = parser.parse_args()
-    target_candidates = args.max
-    max_pages = args.max_pages
-    # Keep scanning beyond target so we have a rich pool to sort from
-    stop_after = max(target_candidates * 2, 500)
 
     print("=" * 60)
-    print(f"Data Journal Discovery — OpenAlex Scan")
+    print("Data Journal Discovery — data-paper evidence (OpenAlex)")
     print(f"  {datetime.now().isoformat()}")
-    print(f"  Target: at least {target_candidates} candidates")
-    print(f"  Max pages: {max_pages}")
+    print(f"  Phrases: {', '.join(PHRASES)}")
+    print(f"  Min hits: {args.min_hits}")
     print("=" * 60)
 
-    existing = load_existing()
-    print(f"  Already in registry: {len(existing)} ISSNs")
+    existing_issns, existing_titles = load_existing()
+    print(f"  Already in registry: {len(existing_issns)} ISSNs / {len(existing_titles)} titles")
 
-    # OpenAlex Sources via Cursor-Pagination
-    cursor = "*"
-    page = 0
-    candidates = {}
-    total_processed = 0
-    total_journals = 0
-    consecutive_errors = 0
-    max_retries = 3
+    try:
+        groups = discover_phrase_groups()
+        print(f"  Journals behind phrase hits: {len(groups)}")
 
-    while cursor and page < max_pages:
-        url = (f"https://api.openalex.org/sources?cursor={cursor}&per_page=200"
-               f"&select=id,display_name,issn,host_organization_name,homepage_url,"
-               f"works_count,type,topics")
-        try:
-            r = requests.get(url, headers={"User-Agent": UA}, timeout=30)
-            if r.status_code != 200:
-                consecutive_errors += 1
-                if consecutive_errors > max_retries:
-                    print(f"  ⚠ Too many errors ({consecutive_errors}), "
-                          f"skipping remaining pages")
-                    break
-                wait = 10 * consecutive_errors
-                print(f"  HTTP {r.status_code} (attempt {consecutive_errors}/"
-                      f"{max_retries}), waiting {wait}s...")
-                time.sleep(wait)
-                continue
+        shortlisted = {sid: v for sid, v in groups.items()
+                       if sum(v["hits"].values()) >= args.min_hits}
+        print(f"  Journals with >= {args.min_hits} hits: {len(shortlisted)}")
 
-            consecutive_errors = 0
-            data = r.json()
-            meta = data.get("meta", {})
-            cursor = meta.get("next_cursor")
-            page += 1
-            results = data.get("results", [])
+        sources = fetch_sources(shortlisted.keys())
+        print(f"  Source records resolved: {len(sources)}")
+    except BudgetExhausted as e:
+        print(f"  ⚠ OpenAlex budget/rate limit: {e}")
+        print("  Keeping existing data/candidates.json unchanged.")
+        return 0
 
-            for src in results:
-                total_processed += 1
-                if src.get("type") != "journal":
-                    continue
-                total_journals += 1
+    candidates = []
+    for sid, info in shortlisted.items():
+        src = sources.get(sid)
+        if not src:
+            continue
+        if src.get("type") != "journal":
+            continue
+        issn_list = [i for i in (src.get("issn") or []) if i]
+        if not issn_list:
+            continue
+        title = src.get("display_name") or info.get("name") or "?"
+        if any(i.replace("-", "").upper() in existing_issns for i in issn_list):
+            continue
+        if normalize_title(title) in existing_titles:
+            continue
 
-                issn_list = src.get("issn") or []
-                if not issn_list:
-                    continue
-                normalized = issn_list[0].replace("-", "").upper()
-                if normalized in existing:
-                    continue
+        hits = info["hits"]
+        total = sum(hits.values())
+        works = src.get("works_count") or 0
+        share = round(100.0 * total / works, 3) if works else None
+        candidates.append({
+            "issn": src.get("issn_l") or issn_list[0],
+            "issns": sorted(issn_list),
+            "journal_title": title,
+            "publisher": src.get("host_organization_name") or "?",
+            "url": src.get("homepage_url") or "",
+            "works_count": works,
+            "data_paper_hits": {p: hits.get(p, 0) for p in PHRASES},
+            "total_hits": total,
+            "hit_share_pct": share,
+            "source_id": sid,
+        })
 
-                result = score_source(src)
-                if result:
-                    candidates[normalized] = result
+    candidates.sort(key=lambda c: (-c["total_hits"], -(c["hit_share_pct"] or 0), c["journal_title"]))
+    total_candidates = len(candidates)
+    saved = candidates[:args.max]
 
-            if page % 50 == 0 or page == max_pages:
-                print(f"  Page {page}: {total_processed:,} processed, "
-                      f"{total_journals:,} journals, {len(candidates)} candidates")
-
-            # Early exit once we have enough candidates
-            if len(candidates) >= stop_after:
-                print(f"  ✓ Reached {len(candidates)} candidates, stopping scan")
-                cursor = None  # break the while loop
-
-            time.sleep(0.15)  # Rate limiting
-
-        except requests.exceptions.Timeout:
-            consecutive_errors += 1
-            if consecutive_errors > max_retries:
-                print(f"  ⚠ Too many timeouts ({consecutive_errors}), giving up")
-                break
-            print(f"  ⏱ Timeout (attempt {consecutive_errors}/{max_retries}), "
-                  f"retrying...")
-            time.sleep(5 * consecutive_errors)
-        except Exception as e:
-            consecutive_errors += 1
-            if consecutive_errors > max_retries:
-                print(f"  ⚠ Too many errors ({consecutive_errors}), giving up: {e}")
-                break
-            print(f"  Error: {e} (attempt {consecutive_errors}/{max_retries})")
-            time.sleep(5 * consecutive_errors)
-
-    # Sortieren nach Score
-    sorted_candidates = sorted(candidates.values(), key=lambda c: -c["score"])
-
-    print(f"\n{'='*60}")
-    print(f"RESULTS")
-    print(f"  {total_processed:,} sources processed")
-    print(f"  → {total_journals:,} journals")
-    print(f"  → {len(sorted_candidates)} candidates (score ≥ 1.5, not in registry)")
-    print(f"  Scanned {page} pages")
-    # Only report early stop if applicable
-    if len(candidates) >= stop_after:
-        print(f"  ⏹ Early stop at page {page} (hit candidate target)")
-    elif page >= max_pages:
-        print(f"  ⏹ Stopped at page limit ({max_pages})")
-    print(f"{'='*60}")
-
-    # Top list
-    for c in sorted_candidates[:30]:
-        signals = "; ".join(c["signals"][:3])
-        w = c.get("works_count", 0) or 0
-        print(f"\n  S{c['score']:.1f} {c['issn']:<12} {c['journal_title'][:60]}")
-        print(f"      {c.get('publisher','?'):<50} Works:{w:<8}")
-        print(f"      Signals: {signals}")
-
-    # Save results (trim to max target)
-    trimmed = sorted_candidates[:target_candidates]
     output = {
         "generated": datetime.now().isoformat(),
-        "method": "OpenAlex sources API scan via cursor pagination",
-        "total_sources_processed": total_processed,
-        "total_journals": total_journals,
-        "pages_scanned": page,
-        "existing_count": len(existing),
-        "candidates": trimmed,
-        "verified_candidates": len(trimmed),
-        "unverified_candidates": 0,
-        "note": "Alle Kandidaten benötigen manuelle Prüfung pro CONTRIBUTING.md-Kriterien.",
+        "method": "OpenAlex works phrase search (title+abstract) grouped by source",
+        "phrases": PHRASES,
+        "min_hits": args.min_hits,
+        "journals_scanned": len(groups),
+        "existing_count": len(existing_issns),
+        "candidates_count": total_candidates,
+        "saved_count": len(saved),
+        "candidates": saved,
+        "note": "Alle Kandidaten benötigen manuelle Prüfung pro CONTRIBUTING.md-Kriterien "
+                "(benannter Data-Paper-Artikeltyp, Peer Review, zitierfähig).",
     }
     os.makedirs(os.path.dirname(CANDIDATES_PATH), exist_ok=True)
     with open(CANDIDATES_PATH, "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
-    print(f"\n→ Saved: {CANDIDATES_PATH} ({len(trimmed)} candidates)")
+
+    print(f"\n  → {total_candidates} candidate(s), {len(saved)} saved to {CANDIDATES_PATH}")
+    for c in saved[:20]:
+        h = c["data_paper_hits"]
+        print(f"  {c['total_hits']:4d} hits | {c['issn']:<10} {c['journal_title'][:55]:<55} "
+              f"| works {c['works_count']} | share {c['hit_share_pct']}% | "
+              f"dd{h['data descriptor']} dp{h['data paper']} da{h['data article']} dn{h['data note']}")
     return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
