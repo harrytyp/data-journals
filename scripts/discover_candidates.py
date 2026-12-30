@@ -32,7 +32,7 @@ import os
 import re
 import sys
 import time
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 try:
     import requests
@@ -48,7 +48,8 @@ UA = "DataJournalRegistry/1.0 (https://github.com/harrytyp/data-journals)"
 API_BASE = "https://api.openalex.org"
 PHRASES = ["data descriptor", "data paper", "data article", "data note"]
 PER_PAGE = 200
-MAX_PAGES_PER_PHRASE = 500
+START_YEAR = 2012
+MAX_DEPTH = 3
 
 
 def normalize_title(s):
@@ -104,35 +105,41 @@ def api_get(path, params):
     raise BudgetExhausted("rate limitation (429) persisted")
 
 
+def _phrase_window(phrase, dfrom, dto, depth, groups):
+    """Query one date window via group_by; split the window if it hits the 200-group cap."""
+    data = api_get("/works", {
+        "filter": (f'title_and_abstract.search:"{phrase}",'
+                   f"from_publication_date:{dfrom},"
+                   f"to_publication_date:{dto}"),
+        "group_by": "primary_location.source.id",
+        "per-page": PER_PAGE,
+    })
+    bucket = data.get("group_by", []) or []
+    if len(bucket) >= PER_PAGE and depth < MAX_DEPTH:
+        mid = dfrom + (dto - dfrom) // 2
+        _phrase_window(phrase, dfrom, mid, depth + 1, groups)
+        _phrase_window(phrase, mid + timedelta(days=1), dto, depth + 1, groups)
+        return
+    for g in bucket:
+        sid = (g.get("key") or "").split("/")[-1]
+        if not sid.startswith("S"):
+            continue
+        entry = groups.setdefault(sid, {"name": g.get("key_display_name", "") or "", "hits": {}})
+        entry["hits"][phrase] = entry["hits"].get(phrase, 0) + g.get("count", 0)
+
+
 def discover_phrase_groups():
     """Return {source_id: {"name": ..., "hits": {phrase: count}}}."""
     groups = {}
+    today = date.today()
     for phrase in PHRASES:
-        cursor = "*"
-        got = 0
-        pages = 0
-        while cursor and pages < MAX_PAGES_PER_PHRASE:
-            data = api_get("/works", {
-                "filter": f'title_and_abstract.search:"{phrase}"',
-                "select": "id,primary_location",
-                "per-page": PER_PAGE,
-                "cursor": cursor,
-            })
-            results = data.get("results", [])
-            got += len(results)
-            for w in results:
-                src = (w.get("primary_location") or {}).get("source") or {}
-                sid = (src.get("id") or "").split("/")[-1]
-                if not sid.startswith("S"):
-                    continue
-                entry = groups.setdefault(sid, {"name": src.get("display_name", "") or "", "hits": {}})
-                entry["hits"][phrase] = entry["hits"].get(phrase, 0) + 1
-            cursor = (data.get("meta") or {}).get("next_cursor")
-            pages += 1
-            if pages % 20 == 0:
-                print(f"    '{phrase}': {got} works in {pages} pages")
+        for year in range(START_YEAR, today.year + 1):
+            dfrom = date(year, 1, 1)
+            dto = min(date(year, 12, 31), today)
+            _phrase_window(phrase, dfrom, dto, 0, groups)
             time.sleep(0.15)
-        print(f"  '{phrase}': {got} work(s) in {pages} page(s)")
+        n = sum(1 for v in groups.values() if phrase in v["hits"])
+        print(f"  '{phrase}': {n} journal(s) with hits")
     return groups
 
 
@@ -243,7 +250,7 @@ def main():
 
     output = {
         "generated": datetime.now().isoformat(),
-        "method": "OpenAlex works phrase search (title+abstract) grouped by source",
+        "method": "OpenAlex works phrase search (title+abstract) grouped by source, per-year windows",
         "phrases": PHRASES,
         "min_hits": args.min_hits,
         "journals_scanned": len(groups),
