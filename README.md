@@ -22,3 +22,12 @@ data_journal_type: Type of the data journal (manually added); either pure (journ
 
 ## Sources
 A list of publications on data journals is curated in Zotero: https://www.zotero.org/groups/2316312/oabb/collections/MVSCZTBL
+
+## License and data sources
+
+- **Registry data and site code:** CC0 1.0 Universal (see [license](license)).
+- **Initial dataset:** Kindling & Strecker (2022), *List of data journals*, Zenodo, CC0 1.0 — https://doi.org/10.5281/zenodo.7082126 (same CC0 waiver; cited on the site).
+- **Discovery metadata:** OpenAlex (CC0 1.0) — phrase counts and source metadata for candidates.
+- **Evidence quotes:** short excerpts from journal author guidelines, cited with source URL in `data/candidate_review.json`.
+- **Fonts:** Inter and JetBrains Mono, SIL Open Font License 1.1 (loaded via Google Fonts).
+- **Tooling:** `requests` (Apache-2.0) only as a Python dependency; GitHub Actions for automation.
