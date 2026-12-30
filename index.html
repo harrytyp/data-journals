@@ -4,689 +4,283 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Data Journal Registry</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2308090a'/><text x='16' y='22' font-family='system-ui' font-size='18' font-weight='700' fill='%235e6ad2' text-anchor='middle'>DJ</text></svg>">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V5 */
-
 :root {
-  --color-paper: #08090a;
-  --color-paper-2: #0f1011;
-  --color-paper-3: #141516;
-  --color-ink: #e8edf5;
-  --color-muted: #8898b4;
-  --color-neutral: #5a647a;
-  --color-rule: rgba(255,255,255,0.06);
-  --color-rule-strong: rgba(255,255,255,0.10);
-  --color-accent: #5e6ad2;
-  --color-accent-hover: #7170ff;
-  --color-pure: #22d3ee;
-  --color-mixed: #fbbf24;
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
-  --shadow-card: 0 1px 2px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.04);
+  --bg: #fbfbfa;
+  --surface: #ffffff;
+  --ink: #141517;
+  --muted: #6b7280;
+  --faint: #737a86;
+  --line: #e6e7e9;
+  --line-strong: #d1d5db;
+  --accent: #1d4ed8;
+  --accent-soft: #eef2ff;
+  --pure: #0f766e;
+  --mixed: #b45309;
+  --ok: #15803d;
+  --warn: #b45309;
+  --radius: 6px;
+  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
-
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { overflow-x: hidden; font-size: 16px; }
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; }
 body {
-  font-family: var(--font-sans);
-  background: var(--color-paper);
-  color: var(--color-ink);
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
   line-height: 1.5;
-  min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button, input, select { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
 
-/* Layout */
-.container {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 24px;
-}
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 
-/* Header */
-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--color-rule);
-  margin-bottom: 32px;
-  gap: 16px;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.brand-icon {
-  width: 36px;
-  height: 36px;
-  background: var(--color-paper-3);
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--color-accent-hover);
-  box-shadow: 0 0 8px rgba(94,106,210,0.15);
-}
-.brand-text h1 {
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.3px;
-  color: var(--color-ink);
-  line-height: 1.2;
-}
-.brand-text span {
-  font-size: 12px;
-  color: var(--color-neutral);
-  font-weight: 400;
-  display: block;
-}
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.stats-badge {
-  font-size: 12px;
-  color: var(--color-muted);
-  background: var(--color-paper-3);
-  border: 1px solid var(--color-rule);
-  border-radius: 9999px;
-  padding: 4px 14px;
-  font-weight: 500;
-  white-space: nowrap;
-}
+/* Top bar */
+.topbar { border-bottom: 1px solid var(--line); background: var(--bg); }
+.topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; gap: 16px; }
+.wordmark { font-weight: 600; letter-spacing: -0.01em; color: var(--ink); font-size: 15px; }
+.topnav { display: flex; gap: 18px; font-size: 13px; align-items: center; }
+.topnav a { color: var(--muted); }
+.topnav a:hover { color: var(--ink); text-decoration: none; }
 
-/* View tabs */
-.view-tabs {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin: 8px 0 28px;
-}
-.view-tab {
-  padding: 7px 16px;
-  border-radius: 9999px;
-  font-size: 13px;
-  font-weight: 500;
-  background: transparent;
-  border: 1px solid var(--color-rule-strong);
-  color: var(--color-muted);
-  cursor: pointer;
-  transition: all 0.15s;
-  font-family: var(--font-sans);
-}
-.view-tab:hover { border-color: var(--color-accent); color: var(--color-ink); }
-.view-tab.active { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
-.view-tab .tab-count {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  opacity: 0.7;
-  margin-left: 5px;
-}
-.hits-total { font-family: var(--font-mono); font-weight: 600; color: var(--color-ink); }
-.hits-breakdown { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--color-muted); white-space: nowrap; }
-.status-badge {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 9999px;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  white-space: nowrap;
-}
-.status-badge.verified { background: rgba(74,222,128,0.12); color: #4ade80; border: 1px solid rgba(74,222,128,0.35); }
-.status-badge.unverified { background: rgba(251,191,36,0.10); color: #fbbf24; border: 1px solid rgba(251,191,36,0.35); }
-.review-note { display: block; font-size: 11px; color: var(--color-muted); margin-top: 4px; max-width: 320px; white-space: normal; }
-.heritage { font-size: 12px; color: var(--color-muted); white-space: nowrap; }
-.heritage.new { color: var(--color-ink); font-weight: 500; }
+/* Intro */
+.intro { padding: 44px 0 30px; max-width: 720px; }
+.intro .lede { margin: 0; font-size: 17px; line-height: 1.55; color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Hero */
-.hero {
-  text-align: center;
-  margin-bottom: 40px;
+/* Tabs */
+.tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+.tab {
+  background: none; border: none; padding: 10px 0 12px; cursor: pointer;
+  font-size: 14px; font-weight: 500; color: var(--muted);
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
 }
-.hero h2 {
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.5px;
-  margin-bottom: 8px;
-}
-.hero p {
-  font-size: 15px;
-  color: var(--color-muted);
-  max-width: 600px;
-  margin: 0 auto;
-}
+.tab:hover { color: var(--ink); }
+.tab.active { color: var(--ink); border-bottom-color: var(--ink); }
 
-/* Search */
-.search-section {
-  margin-bottom: 24px;
+/* Controls */
+.controls { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.search {
+  flex: 1 1 200px; max-width: 340px; min-width: 170px; position: relative;
 }
-.search-wrapper {
-  position: relative;
-  max-width: 600px;
-  margin: 0 auto;
+.search input {
+  width: 100%; padding: 8px 12px; background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: var(--radius);
+  font-size: 14px; outline: none;
 }
-.search-wrapper svg {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 18px;
-  height: 18px;
-  color: var(--color-neutral);
-  pointer-events: none;
+.search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+.seg button { background: none; border: none; padding: 7px 13px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.active { background: var(--ink); color: #fff; }
+select.flat {
+  padding: 8px 10px; font-size: 13px; border: 1px solid var(--line-strong); border-radius: var(--radius);
+  background: var(--surface); max-width: 220px; outline: none;
 }
-.search-input {
-  width: 100%;
-  padding: 12px 14px 12px 44px;
-  background: var(--color-paper-3);
-  border: 1px solid var(--color-rule-strong);
-  border-radius: var(--radius-md);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  font-size: 15px;
-  outline: none;
-  transition: border-color 0.2s;
-}
-.search-input::placeholder { color: var(--color-neutral); }
-.search-input:focus { border-color: var(--color-accent); }
-
-/* Filter bar */
-.filter-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-}
-.filter-bar label {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--color-muted);
-  margin-right: 4px;
-}
-.filter-pill {
-  padding: 5px 14px;
-  border-radius: 9999px;
-  font-size: 12px;
-  font-weight: 500;
-  background: transparent;
-  border: 1px solid var(--color-rule-strong);
-  color: var(--color-muted);
-  cursor: pointer;
-  transition: all 0.15s;
-  font-family: var(--font-sans);
-}
-.filter-pill:hover {
-  border-color: var(--color-accent);
-  color: var(--color-ink);
-}
-.filter-pill.active {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: #fff;
-}
-.filter-pill.pure-pill.active { background: #22d3ee; border-color: #22d3ee; color: #08090a; }
-.filter-pill.mixed-pill.active { background: #fbbf24; border-color: #fbbf24; color: #08090a; }
-.publisher-filter {
-  margin-left: auto;
-  padding: 5px 12px;
-  border-radius: var(--radius-md);
-  font-size: 13px;
-  background: var(--color-paper-3);
-  border: 1px solid var(--color-rule-strong);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  outline: none;
-  max-width: 200px;
-}
-.publisher-filter:focus { border-color: var(--color-accent); }
+select.flat:focus { border-color: var(--accent); }
+.actions { margin-left: auto; display: flex; gap: 12px; font-size: 13px; align-items: center; white-space: nowrap; }
+.actions a { color: var(--muted); border-bottom: 1px dotted var(--line-strong); }
+.actions .lbl { color: var(--faint); font-size: 12px; margin-right: 2px; }
+.actions a:hover { color: var(--ink); text-decoration: none; }
 
 /* Table */
-.table-container {
-  background: var(--color-paper-2);
-  border: 1px solid var(--color-rule-strong);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  margin-bottom: 20px;
-}
-.table-wrapper {
-  overflow-x: auto;
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-}
+.table-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
 thead th {
-  padding: 12px 16px;
-  text-align: left;
-  font-weight: 500;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--color-neutral);
-  border-bottom: 1px solid var(--color-rule);
-  cursor: pointer;
-  user-select: none;
-  white-space: nowrap;
-  position: sticky;
-  top: 0;
-  background: var(--color-paper-2);
-  transition: color 0.15s;
+  text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--faint); padding: 10px 14px; border-bottom: 1px solid var(--line);
+  white-space: nowrap; background: var(--surface);
 }
-thead th:hover { color: var(--color-ink); }
-thead th .sort-arrow {
-  display: inline-block;
-  margin-left: 4px;
-  font-size: 10px;
-  opacity: 0.4;
-}
-thead th.sort-active .sort-arrow { opacity: 1; color: var(--color-accent); }
-tbody tr {
-  border-bottom: 1px solid var(--color-rule);
-  cursor: pointer;
-  transition: background 0.15s;
-}
-tbody tr:last-child { border-bottom: none; }
-tbody tr:hover { background: rgba(255,255,255,0.02); }
-td {
-  padding: 10px 16px;
-  vertical-align: middle;
-}
-td.col-issn {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--color-muted);
-  white-space: nowrap;
-}
-td.col-title {
-  font-weight: 500;
-  color: var(--color-ink);
-}
-td.col-publisher {
-  color: var(--color-muted);
-  font-size: 13px;
-}
-td.col-type {
-  white-space: nowrap;
-}
-.type-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 10px;
-  border-radius: 9999px;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
-}
-.type-badge.pure {
-  background: rgba(34,211,238,0.12);
-  color: #22d3ee;
-}
-.type-badge.mixed {
-  background: rgba(251,191,36,0.12);
-  color: #fbbf24;
-}
-.type-badge::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-}
-.type-badge.pure::before { background: #22d3ee; }
-.type-badge.mixed::before { background: #fbbf24; }
-td.col-url a {
-  color: var(--color-accent);
-  text-decoration: none;
-  font-size: 13px;
-}
-td.col-url a:hover { text-decoration: underline; }
+thead th.sortable { cursor: pointer; }
+thead th.sortable:hover { color: var(--muted); }
+tbody td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tbody tr:last-child td { border-bottom: none; }
+tr.clickable { cursor: pointer; }
+tr.clickable:hover td { background: #f6f7f9; }
+.col-issn { font-family: var(--mono); font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.col-title { font-weight: 500; min-width: 200px; }
+.col-publisher { color: var(--muted); }
+.col-type { white-space: nowrap; }
+.type { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+.type.pure { color: var(--pure); }
+.type.mixed { color: var(--mixed); }
+.col-heritage { white-space: nowrap; font-size: 12px; color: var(--faint); }
+.col-links { white-space: nowrap; font-size: 13px; }
+.col-links a { margin-right: 10px; }
+.col-links a:last-child { margin-right: 0; }
+.empty { padding: 32px 14px; text-align: center; color: var(--muted); font-size: 14px; }
 
 /* Pagination */
-.pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 16px;
-  border-top: 1px solid var(--color-rule);
+.pager { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.pager .pages { display: flex; gap: 4px; align-items: center; }
+.pager button {
+  border: 1px solid transparent; background: none; min-width: 28px; height: 28px; border-radius: 4px;
+  font-size: 13px; cursor: pointer; color: var(--muted);
 }
-.page-btn {
-  padding: 6px 12px;
-  border: 1px solid var(--color-rule-strong);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-muted);
-  cursor: pointer;
-  font-size: 13px;
-  font-family: var(--font-sans);
-  transition: all 0.15s;
-  min-width: 32px;
-  text-align: center;
-}
-.page-btn:hover { border-color: var(--color-accent); color: var(--color-ink); }
-.page-btn.active { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
-.page-btn:disabled { opacity: 0.3; cursor: default; }
-.page-btn:disabled:hover { border-color: var(--color-rule-strong); color: var(--color-muted); }
-.page-info {
-  font-size: 13px;
-  color: var(--color-neutral);
-  margin: 0 8px;
-}
+.pager button:hover:not(:disabled) { background: var(--bg); color: var(--ink); }
+.pager button.active { background: var(--ink); color: #fff; }
+.pager button:disabled { opacity: 0.35; cursor: default; }
 
-/* Modal */
-.modal-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.7);
-  z-index: 1000;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-}
-.modal-overlay.open { display: flex; }
-.modal {
-  background: var(--color-paper-2);
-  border: 1px solid var(--color-rule-strong);
-  border-radius: var(--radius-lg);
-  width: 100%;
-  max-width: 640px;
-  max-height: 90vh;
-  overflow-y: auto;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-}
-.modal-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 24px 24px 16px;
-  border-bottom: 1px solid var(--color-rule);
-  gap: 16px;
-}
-.modal-header h3 {
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.3px;
-  line-height: 1.3;
-}
-.modal-close {
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--color-rule-strong);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-neutral);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  flex-shrink: 0;
-  transition: all 0.15s;
-}
-.modal-close:hover { color: var(--color-ink); border-color: var(--color-accent); }
-.modal-body { padding: 20px 24px 24px; }
-.detail-grid {
-  display: grid;
-  grid-template-columns: 120px 1fr;
-  gap: 12px 16px;
-}
-.detail-label {
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--color-neutral);
-  padding-top: 2px;
-}
-.detail-value {
-  font-size: 14px;
-  color: var(--color-ink);
-  word-break: break-word;
-}
-.detail-value a {
-  color: var(--color-accent);
-  text-decoration: none;
-}
-.detail-value a:hover { text-decoration: underline; }
-.modal-section {
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid var(--color-rule);
-}
-.modal-section h4 {
-  font-size: 13px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--color-muted);
-  margin-bottom: 10px;
-}
-.detail-source {
-  font-size: 13px;
-  color: var(--color-muted);
-  line-height: 1.6;
-}
-.detail-source a {
-  color: var(--color-accent);
-  text-decoration: none;
-}
-.detail-source a:hover { text-decoration: underline; }
+/* Secondary view helpers */
+.view-note { font-size: 13px; color: var(--muted); margin: 0 0 14px; max-width: 760px; }
+.evidence { font-family: var(--mono); font-size: 12px; color: var(--ink); white-space: nowrap; }
+.evidence small { display: block; font-family: var(--sans); font-size: 11px; color: var(--faint); }
+.status { display: inline-block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 7px; border-radius: 999px; }
+.status.unverified { color: var(--warn); background: #fef3c7; }
+.status.verified { color: var(--ok); background: #dcfce7; }
+.reason { font-size: 12px; color: var(--muted); margin-top: 4px; display: block; }
+.td-small { font-size: 12px; color: var(--muted); }
 
-/* No results */
-.no-results {
-  text-align: center;
-  padding: 48px 24px;
-  color: var(--color-neutral);
-}
-.no-results p { font-size: 15px; margin-bottom: 4px; }
-.no-results .hint { font-size: 13px; color: var(--color-neutral); }
+/* Cite */
+.cite { margin: 40px 0 0; padding: 22px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 140px 1fr; gap: 18px; }
+.cite h2 { margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--faint); }
+.cite p { margin: 0 0 6px; font-size: 13.5px; color: var(--muted); }
+.cite p:last-child { margin-bottom: 0; }
+.cite code { font-family: var(--mono); font-size: 12.5px; background: var(--bg); padding: 2px 6px; border-radius: 4px; }
 
 /* Footer */
-footer {
-  text-align: center;
-  padding: 32px 0;
-  border-top: 1px solid var(--color-rule);
-  margin-top: 40px;
-}
-footer p {
-  font-size: 12px;
-  color: var(--color-neutral);
-}
-footer a {
-  color: var(--color-accent);
-  text-decoration: none;
-}
-footer a:hover { text-decoration: underline; }
+footer { border-top: 1px solid var(--line); padding: 22px 0 36px; margin-top: 8px; font-size: 12.5px; color: var(--faint); }
+footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+footer a { color: var(--muted); }
 
-/* Mobile */
-@media (max-width: 768px) {
-  .container { padding: 0 16px; }
-  header { flex-wrap: wrap; padding: 12px 0; margin-bottom: 24px; }
-  .brand-text span { display: none; }
-  .hero h2 { font-size: 22px; }
-  .hero p { font-size: 14px; }
-  .table-container { border-radius: var(--radius-md); }
-  table { font-size: 13px; }
-  thead th { padding: 10px 10px; font-size: 11px; }
-  td { padding: 8px 10px; }
-  td.col-issn { font-size: 11px; }
-  td.col-publisher { display: none; }
-  td.col-url { display: none; }
-  .filter-bar { flex-direction: row; flex-wrap: wrap; }
-  .publisher-filter { margin-left: 0; max-width: 100%; width: 100%; margin-top: 4px; }
-  .modal { max-width: 100%; margin: 12px; }
-  .detail-grid { grid-template-columns: 100px 1fr; }
-}
+/* Modal */
+.modal-overlay { position: fixed; inset: 0; background: rgba(20,21,23,0.45); display: none; align-items: flex-start; justify-content: center; padding: 8vh 16px; overflow-y: auto; z-index: 50; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--surface); border-radius: 8px; max-width: 620px; width: 100%; padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.18); position: relative; }
+.modal h3 { margin: 0 0 16px; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; padding-right: 36px; }
+.modal-close { position: absolute; right: 16px; top: 16px; border: none; background: none; cursor: pointer; font-size: 18px; color: var(--faint); line-height: 1; padding: 4px; }
+.modal-close:hover { color: var(--ink); }
+.detail-grid { display: grid; grid-template-columns: 110px 1fr; gap: 8px 14px; font-size: 13.5px; }
+.detail-grid dt { color: var(--faint); }
+.detail-grid dd { margin: 0; overflow-wrap: anywhere; }
+.modal-section { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.modal-section h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--faint); font-weight: 600; }
+.modal-section p, .modal-section .detail-source { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+.modal-section blockquote { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); border-left: 2px solid var(--line); padding-left: 12px; }
+.modal .edit-link { display: inline-block; margin-top: 10px; font-size: 12.5px; }
 
-@media (max-width: 480px) {
-  .brand-text h1 { font-size: 15px; }
-  .brand-icon { width: 30px; height: 30px; font-size: 12px; }
-  .stats-badge { font-size: 11px; padding: 3px 10px; }
+@media (max-width: 640px) {
+  .intro { padding: 32px 0 24px; }
+  .intro h1 { font-size: 24px; }
+  .actions { margin-left: 0; width: 100%; }
+  .cite { grid-template-columns: 1fr; gap: 8px; }
+  .detail-grid { grid-template-columns: 90px 1fr; }
 }
-
-/* Edit button */
-.edit-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 12px;
-  font-size: 13px;
-  color: var(--color-accent);
-  text-decoration: none;
-  padding: 6px 14px;
-  border: 1px solid var(--color-rule-strong);
-  border-radius: var(--radius-sm);
-  transition: all 0.15s;
-}
-.edit-link:hover {
-  background: rgba(94,106,210,0.08);
-  border-color: var(--color-accent);
-}
-
-/* Row click hint */
-.row-hint { font-size: 11px; color: var(--color-neutral); margin-left: 4px; opacity: 0; transition: opacity 0.15s; }
-tbody tr:hover .row-hint { opacity: 1; }
 </style>
 </head>
 <body>
 
-<div class="container">
-  <!-- Header -->
-  <header>
-    <div class="brand">
-      <div class="brand-icon">DJ</div>
-      <div class="brand-text">
-        <h1>Data Journal Registry</h1>
-        <span>An open catalogue of data journals worldwide</span>
+<header class="topbar">
+  <div class="wrap">
+    <a class="wordmark" href="#registry">Data Journal Registry</a>
+    <nav class="topnav">
+      <a href="https://github.com/harrytyp/data-journals" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/harrytyp/data-journals/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contributing</a>
+      <a href="https://github.com/harrytyp/data-journals/issues/new?title=Journal%20suggestion" target="_blank" rel="noopener">Suggest a journal</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <h1 class="sr-only">Data Journal Registry</h1>
+    <p class="lede">Peer-reviewed journals that publish data papers. Community-maintained on GitHub, based on Kindling &amp; Strecker (2022), with the evidence behind every entry.</p>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" id="tabRegistry" data-view="registry" role="tab" aria-selected="true">Registry</button>
+    <button class="tab" id="tabCandidates" data-view="candidates" role="tab" aria-selected="false">Candidates</button>
+    <button class="tab" id="tabBlacklist" data-view="blacklist" role="tab" aria-selected="false">Blacklist</button>
+  </nav>
+
+  <!-- Registry -->
+  <section id="registryView">
+    <div class="controls">
+      <div class="search">
+        <input id="regSearch" type="search" placeholder="Search title, ISSN or publisher" autocomplete="off" aria-label="Search the registry">
+      </div>
+      <div class="seg" role="group" aria-label="Filter by type">
+        <button data-type="all" class="active">All</button>
+        <button data-type="pure">Pure</button>
+        <button data-type="mixed">Mixed</button>
+      </div>
+      <select class="flat" id="pubFilter" aria-label="Filter by publisher">
+        <option value="">All publishers</option>
+      </select>
+      <div class="actions">
+        <span class="lbl">Download</span>
+        <a href="data_journals_characteristics.csv" download>CSV ↓</a>
+        <a href="data/journals.json" download>JSON ↓</a>
       </div>
     </div>
-    <div class="header-actions">
-      <div class="stats-badge" id="statsBadge">— journals</div>
+    <div class="table-card">
+      <div class="table-scroll">
+        <table id="registryTable">
+          <thead>
+            <tr>
+              <th data-sort="ISSN" class="sortable">ISSN <span class="arrow"></span></th>
+              <th data-sort="journal_title" class="sortable">Journal <span class="arrow"></span></th>
+              <th data-sort="publisher" class="sortable">Publisher <span class="arrow"></span></th>
+              <th data-sort="data_journal_type" class="sortable">Type <span class="arrow"></span></th>
+              <th>Heritage</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="registryBody"></tbody>
+        </table>
+      </div>
+      <div class="pager" id="registryPager"></div>
     </div>
-  </header>
+  </section>
 
-  <!-- View tabs -->
-  <div class="view-tabs" role="tablist">
-    <button class="view-tab active" id="tabRegistry" data-view="registry" role="tab" aria-selected="true">Registry<span class="tab-count" id="tabRegistryCount">—</span></button>
-    <button class="view-tab" id="tabCandidates" data-view="candidates" role="tab" aria-selected="false">Candidates<span class="tab-count" id="tabCandidatesCount">—</span></button>
-    <button class="view-tab" id="tabBlacklist" data-view="blacklist" role="tab" aria-selected="false">Blacklist<span class="tab-count" id="tabBlacklistCount">—</span></button>
-  </div>
-
-  <!-- Registry view -->
-  <div id="registryView">
-  <!-- Hero -->
-  <div class="hero">
-    <h2>Registry of Data Journals</h2>
-    <p>A curated, community-maintained directory of journals that publish data papers, based on Kindling &amp; Strecker (2022).</p>
-  </div>
-
-  <!-- Search -->
-  <div class="search-section">
-    <div class="search-wrapper">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-      <input type="text" class="search-input" id="searchInput" placeholder="Search by title, ISSN, or publisher..." autocomplete="off">
-    </div>
-  </div>
-
-  <!-- Filters -->
-  <div class="filter-bar">
-    <label>Type:</label>
-    <button class="filter-pill active" data-filter="all">All</button>
-    <button class="filter-pill pure-pill" data-filter="pure">Pure</button>
-    <button class="filter-pill mixed-pill" data-filter="mixed">Mixed</button>
-    <select class="publisher-filter" id="publisherFilter">
-      <option value="">All publishers</option>
-    </select>
-  </div>
-
-  <!-- Table -->
-  <div class="table-container">
-    <div class="table-wrapper">
-      <table id="journalTable">
-        <thead>
-          <tr>
-            <th data-sort="ISSN">ISSN <span class="sort-arrow"></span></th>
-            <th data-sort="journal_title">Title <span class="sort-arrow"></span></th>
-            <th data-sort="publisher">Publisher <span class="sort-arrow"></span></th>
-            <th data-sort="data_journal_type">Type <span class="sort-arrow"></span></th>
-            <th>Heritage</th>
-            <th data-sort="">URL</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody"></tbody>
-      </table>
-    </div>
-    <div class="pagination" id="pagination"></div>
-  </div>
-  </div>
-
-  <!-- Candidates view -->
-  <div id="candidatesView" hidden>
-    <div class="hero">
-      <h2>Discovery Candidates</h2>
-      <p>Journals with works mentioning a data-paper article type (“data descriptor”, “data paper”, “data article”, “data note”) in title or abstract. Evidence only — every candidate still needs manual verification against the CONTRIBUTING.md criteria; verified journals move into the Registry.</p>
-    </div>
-    <div class="search-section">
-      <div class="search-wrapper">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-        <input type="text" class="search-input" id="candSearchInput" placeholder="Search candidates by title, ISSN, or publisher..." autocomplete="off">
+  <!-- Candidates -->
+  <section id="candidatesView" hidden>
+    <p class="view-note">Open candidates from the evidence-based discovery scan, not yet verified. Verified journals move into the Registry, rejected ones into the Blacklist.</p>
+    <div class="controls">
+      <div class="search">
+        <input id="candSearch" type="search" placeholder="Search candidates" autocomplete="off" aria-label="Search candidates">
       </div>
     </div>
-    <div class="table-container">
-      <div class="table-wrapper">
-        <table id="candidateTable">
+    <div class="table-card">
+      <div class="table-scroll">
+        <table>
           <thead>
             <tr>
               <th>ISSN</th>
               <th>Journal</th>
               <th>Publisher</th>
-              <th title="Matching works per phrase: descriptor / paper / article / note">Data-paper works</th>
-              <th>Works</th>
-              <th>Share</th>
-              <th>Review</th>
-              <th>Source</th>
+              <th title="Matching works per phrase: data descriptor / data paper / data article / data note">Evidence</th>
+              <th>Status</th>
+              <th></th>
             </tr>
           </thead>
-          <tbody id="candTableBody"></tbody>
+          <tbody id="candBody"></tbody>
         </table>
       </div>
-      <div class="pagination" id="candPagination"></div>
+      <div class="pager" id="candPager"></div>
     </div>
-  </div>
+  </section>
 
-  <!-- Blacklist view -->
-  <div id="blacklistView" hidden>
-    <div class="hero">
-      <h2>Rejected Candidates (Blacklist)</h2>
-      <p>Transparent record of discovery candidates that failed verification: no named data-paper article type on the author-guideline pages checked, or the site was unreachable and no positive evidence was found. These journals are not in the registry.</p>
-    </div>
-    <div class="search-section">
-      <div class="search-wrapper">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-        <input type="text" class="search-input" id="blSearchInput" placeholder="Search rejected candidates by title, ISSN, or publisher..." autocomplete="off">
+  <!-- Blacklist -->
+  <section id="blacklistView" hidden>
+    <p class="view-note">Discovery candidates rejected during verification — no named data-paper article type on the author-guideline pages checked, or the site was unreachable. Listed transparently; not in the registry.</p>
+    <div class="controls">
+      <div class="search">
+        <input id="blSearch" type="search" placeholder="Search rejected candidates" autocomplete="off" aria-label="Search the blacklist">
       </div>
     </div>
-    <div class="table-container">
-      <div class="table-wrapper">
-        <table id="blacklistTable">
+    <div class="table-card">
+      <div class="table-scroll">
+        <table>
           <thead>
             <tr>
               <th>ISSN</th>
@@ -696,600 +290,365 @@ tbody tr:hover .row-hint { opacity: 1; }
               <th>Reason</th>
             </tr>
           </thead>
-          <tbody id="blTableBody"></tbody>
+          <tbody id="blBody"></tbody>
         </table>
       </div>
-      <div class="pagination" id="blPagination"></div>
+      <div class="pager" id="blPager"></div>
     </div>
+  </section>
+
+  <section class="cite">
+    <h2>Cite</h2>
+    <div>
+      <p>Kindling, M. &amp; Strecker, D. (2022). <em>List of data journals</em>. Zenodo. <a href="https://doi.org/10.5281/zenodo.7082126" target="_blank" rel="noopener">doi:10.5281/zenodo.7082126</a>. Current registry state: <code id="citeVersion">2026-12-30</code>, <a href="data/journals.json">data/journals.json</a>.</p>
+      <p>Updates via the <a href="https://github.com/harrytyp/data-journals" target="_blank" rel="noopener">GitHub repository</a> — see <a href="https://github.com/harrytyp/data-journals/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a> for scope, criteria and provenance.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Maintained by <a href="https://github.com/harrytyp" target="_blank" rel="noopener">harrytyp</a> · in cooperation with TUM Research Data Services (<a href="mailto:researchdata@tum.de">researchdata@tum.de</a>) · last update <span id="lastUpdate">—</span></span>
+    <span><a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0-1.0</a></span>
   </div>
+</footer>
 
-  <!-- Footer -->
-  <footer>
-    <p>
-      Based on <a href="https://doi.org/10.5281/zenodo.7082126" target="_blank">Kindling &amp; Strecker (2022)</a> ·
-      <a href="https://github.com/harrytyp/data-journals" target="_blank">GitHub</a> ·
-      <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank">CC0-1.0</a>
-    </p>
-  </footer>
-</div>
-
-<!-- Detail Modal -->
+<!-- Detail modal -->
 <div class="modal-overlay" id="detailModal">
-  <div class="modal">
-    <div class="modal-header">
-      <h3 id="modalTitle">Journal</h3>
-      <button class="modal-close" id="modalClose">✕</button>
-    </div>
-    <div class="modal-body" id="modalBody"></div>
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+    <h3 id="modalTitle">Journal</h3>
+    <div id="modalBody"></div>
   </div>
 </div>
 
 <script>
-// Data
-let journals = [];
-let filtered = [];
-let currentPage = 1;
-const pageSize = 25;
-let sortField = 'journal_title';
-let sortDir = 'asc';
-let currentFilter = 'all';
-let currentSearch = '';
-let currentPublisher = '';
+const PAGE = 25;
+const PHRASES = ['data descriptor', 'data paper', 'data article', 'data note'];
+let journals = [], candidates = [], reviewByIssn = {}, provenance = {};
+let view = 'registry';
+let regState = { q: '', type: 'all', pub: '', sort: 'journal_title', dir: 'asc', page: 1 };
+let candState = { q: '', page: 1 };
+let blState = { q: '', page: 1 };
 
-// Load data
-fetch('data/journals.json')
-  .then(r => r.json())
-  .then(data => {
-    journals = data;
-    document.getElementById('tabRegistryCount').textContent = journals.length;
-    updateStatsBadge();
-    populatePublishers();
-    applyFilters();
-  })
-  .catch(err => {
-    document.getElementById('statsBadge').textContent = 'Error loading data';
-    console.error(err);
-  });
-
-// --- Discovery candidates ---
-let candidates = [];
-let candFiltered = [];
-let candPage = 1;
-let candSearch = '';
-let blFiltered = [];
-let blPage = 1;
-let blSearch = '';
-let reviewByIssn = {};
-let provenance = {};
-
-function reviewOf(c) {
-  return reviewByIssn[c.issn] || null;
-}
-function candidatesViewList() {
-  return candidates.filter(c => { const r = reviewOf(c); return !r || r.status === 'unverified'; });
-}
-function blacklistList() {
-  return candidates.filter(c => { const r = reviewOf(c); return r && r.status === 'rejected'; });
-}
-
-function refreshReviewDerived() {
-  document.getElementById('tabCandidatesCount').textContent = candidatesViewList().length;
-  document.getElementById('tabBlacklistCount').textContent = blacklistList().length;
-  updateStatsBadge();
-  applyCandFilter();
-  applyBlFilter();
-  applyFilters();
-}
-
-fetch('data/candidates.json')
-  .then(r => r.json())
-  .then(d => {
-    candidates = Array.isArray(d) ? d : (d.candidates || []);
-    candFiltered = candidatesViewList();
-    blFiltered = blacklistList();
-    document.getElementById('tabCandidatesCount').textContent = candFiltered.length;
-    document.getElementById('tabBlacklistCount').textContent = blFiltered.length;
-    updateStatsBadge();
-    renderCandTable();
-    renderBlTable();
-  })
-  .catch(err => { console.error(err); });
-
-Promise.all([
-  fetch('data/candidate_review.json').then(r => r.json()).catch(() => null),
-  fetch('data/registry_provenance.json').then(r => r.json()).catch(() => null)
-]).then(([rev, prov]) => {
-  reviewByIssn = {};
-  ((rev && rev.reviews) || []).forEach(r => { reviewByIssn[r.issn] = r; });
-  provenance = (prov && prov.entries) || {};
-  refreshReviewDerived();
-});
+const $ = id => document.getElementById(id);
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-function applyCandFilter() {
-  let result = [...candidatesViewList()];
-  if (candSearch) {
-    const q = candSearch.toLowerCase();
-    result = result.filter(c =>
-      (c.issn && c.issn.toLowerCase().includes(q)) ||
-      (c.issns && c.issns.join(' ').toLowerCase().includes(q)) ||
-      (c.journal_title && c.journal_title.toLowerCase().includes(q)) ||
-      (c.publisher && c.publisher.toLowerCase().includes(q))
-    );
-  }
-  candFiltered = result;
-  candPage = 1;
-  renderCandTable();
-}
-
-function renderCandTable() {
-  const tbody = document.getElementById('candTableBody');
-  if (!tbody) return;
-  const total = candFiltered.length;
-  const totalPages = Math.ceil(total / pageSize) || 1;
-  if (candPage > totalPages) candPage = totalPages;
-  const start = (candPage - 1) * pageSize;
-  const page = candFiltered.slice(start, start + pageSize);
-
-  if (page.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="8"><div class="no-results"><p>No candidates match your search</p><p class="hint">Try a different title, ISSN or publisher</p></div></td></tr>`;
-    renderCandPagination(totalPages, total);
-    return;
-  }
-
-  let html = '';
-  page.forEach(c => {
-    const hits = c.data_paper_hits || {};
-    const breakdown = ['data descriptor', 'data paper', 'data article', 'data note']
-      .map(k => hits[k] || 0).join(' / ');
-    const source = c.source_id
-      ? `<a class="visit-link" href="https://openalex.org/${esc(c.source_id)}" target="_blank" rel="noopener">OpenAlex →</a>`
-      : '—';
-    const journalLink = c.url
-      ? `<a class="visit-link" href="${esc(c.url)}" target="_blank" rel="noopener" style="margin-left:10px">Journal →</a>`
-      : '';
-    const rv = reviewOf(c);
-    let reviewCell = '—';
-    if (rv && rv.status === 'verified') {
-      reviewCell = `<span class="status-badge verified">verified</span><span class="review-note">${esc(rv.data_journal_type || '')} · added to registry</span>`;
-    } else if (rv && rv.status === 'unverified') {
-      reviewCell = `<span class="status-badge unverified">unverified</span><span class="review-note">${esc(rv.reason || 'needs manual review')}</span>`;
-    } else if (rv) {
-      reviewCell = `<span class="status-badge unverified">${esc(rv.status)}</span>`;
-    }
-    html += `<tr>
-      <td class="col-issn">${esc(c.issn || '—')}</td>
-      <td class="col-title">${esc(c.journal_title || '—')}</td>
-      <td class="col-publisher">${esc(c.publisher || '—')}</td>
-      <td><span class="hits-total">${c.total_hits ?? '—'}</span><span class="hits-breakdown">${breakdown}</span></td>
-      <td>${c.works_count ?? '—'}</td>
-      <td>${c.hit_share_pct != null ? c.hit_share_pct + '%' : '—'}</td>
-      <td>${reviewCell}</td>
-      <td class="col-url">${source}${journalLink}</td>
-    </tr>`;
+function reviewOf(c) { return reviewByIssn[c.issn] || null; }
+function registryList() {
+  let list = journals.filter(j => {
+    const q = regState.q.toLowerCase();
+    if (q && !((j.ISSN || '').toLowerCase().includes(q) ||
+               (j.journal_title || '').toLowerCase().includes(q) ||
+               (j.publisher || '').toLowerCase().includes(q))) return false;
+    if (regState.type !== 'all' && j.data_journal_type !== regState.type) return false;
+    if (regState.pub && j.publisher !== regState.pub) return false;
+    return true;
   });
-  tbody.innerHTML = html;
-  renderCandPagination(totalPages, total);
-}
-
-function renderCandPagination(totalPages, total) {
-  const el = document.getElementById('candPagination');
-  if (!el) return;
-  if (totalPages <= 1) { el.innerHTML = `<span class="page-info">${total} candidates</span>`; return; }
-  let html = '';
-  html += `<button class="page-btn" onclick="candGoPage(${candPage - 1})" ${candPage <= 1 ? 'disabled' : ''}>‹</button>`;
-  let startP = Math.max(1, candPage - 2);
-  let endP = Math.min(totalPages, startP + 4);
-  if (endP - startP < 4) startP = Math.max(1, endP - 4);
-  for (let i = startP; i <= endP; i++) {
-    html += `<button class="page-btn ${i === candPage ? 'active' : ''}" onclick="candGoPage(${i})">${i}</button>`;
-  }
-  html += `<button class="page-btn" onclick="candGoPage(${candPage + 1})" ${candPage >= totalPages ? 'disabled' : ''}>›</button>`;
-  html += `<span class="page-info">${total} candidates</span>`;
-  el.innerHTML = html;
-}
-
-function candGoPage(p) {
-  const totalPages = Math.ceil(candFiltered.length / pageSize) || 1;
-  if (p < 1 || p > totalPages) return;
-  candPage = p;
-  renderCandTable();
-}
-
-// --- Blacklist ---
-function applyBlFilter() {
-  let result = [...blacklistList()];
-  if (blSearch) {
-    const q = blSearch.toLowerCase();
-    result = result.filter(c =>
-      (c.issn && c.issn.toLowerCase().includes(q)) ||
-      (c.journal_title && c.journal_title.toLowerCase().includes(q)) ||
-      (c.publisher && c.publisher.toLowerCase().includes(q)) ||
-      (((reviewOf(c) || {}).reason || '').toLowerCase().includes(q))
-    );
-  }
-  blFiltered = result;
-  blPage = 1;
-  renderBlTable();
-}
-
-function renderBlTable() {
-  const tbody = document.getElementById('blTableBody');
-  if (!tbody) return;
-  const total = blFiltered.length;
-  const totalPages = Math.ceil(total / pageSize) || 1;
-  if (blPage > totalPages) blPage = totalPages;
-  const start = (blPage - 1) * pageSize;
-  const page = blFiltered.slice(start, start + pageSize);
-  if (page.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="5"><div class="no-results"><p>No rejected candidates match your search</p><p class="hint">Try a different title, ISSN or publisher</p></div></td></tr>`;
-    renderBlPagination(totalPages, total);
-    return;
-  }
-  let html = '';
-  page.forEach(c => {
-    const rv = reviewOf(c) || {};
-    html += `<tr>
-      <td class="col-issn">${esc(c.issn || '—')}</td>
-      <td class="col-title">${esc(c.journal_title || '—')}</td>
-      <td class="col-publisher">${esc(c.publisher || '—')}</td>
-      <td>${esc(rv.reviewed || '—')}</td>
-      <td><span class="review-note">${esc(rv.reason || '—')}</span></td>
-    </tr>`;
+  const dir = regState.dir === 'asc' ? 1 : -1;
+  const f = regState.sort;
+  list.sort((a, b) => {
+    const av = String(a[f] || '').toLowerCase(), bv = String(b[f] || '').toLowerCase();
+    return av < bv ? -dir : av > bv ? dir : 0;
   });
-  tbody.innerHTML = html;
-  renderBlPagination(totalPages, total);
+  return list;
+}
+function candidatesList() {
+  return candidates.filter(c => { const r = reviewOf(c); return !r || r.status === 'unverified'; });
+}
+function blacklistList() {
+  return candidates.filter(c => { const r = reviewOf(c); return r && r.status === 'rejected'; });
 }
 
-function renderBlPagination(totalPages, total) {
-  const el = document.getElementById('blPagination');
-  if (!el) return;
-  if (totalPages <= 1) { el.innerHTML = `<span class="page-info">${total} rejected</span>`; return; }
-  let html = '';
-  html += `<button class="page-btn" onclick="blGoPage(${blPage - 1})" ${blPage <= 1 ? 'disabled' : ''}>‹</button>`;
-  let startP = Math.max(1, blPage - 2);
-  let endP = Math.min(totalPages, startP + 4);
-  if (endP - startP < 4) startP = Math.max(1, endP - 4);
-  for (let i = startP; i <= endP; i++) {
-    html += `<button class="page-btn ${i === blPage ? 'active' : ''}" onclick="blGoPage(${i})">${i}</button>`;
-  }
-  html += `<button class="page-btn" onclick="blGoPage(${blPage + 1})" ${blPage >= totalPages ? 'disabled' : ''}>›</button>`;
-  html += `<span class="page-info">${total} rejected</span>`;
-  el.innerHTML = html;
-}
+const shortDate = d => (d || '').slice(0, 10);
 
-function blGoPage(p) {
-  const totalPages = Math.ceil(blFiltered.length / pageSize) || 1;
-  if (p < 1 || p > totalPages) return;
-  blPage = p;
-  renderBlTable();
-}
+/* ---------- rendering ---------- */
+function renderRegistry() {
+  const list = registryList();
+  const pages = Math.max(1, Math.ceil(list.length / PAGE));
+  if (regState.page > pages) regState.page = pages;
+  const start = (regState.page - 1) * PAGE;
+  const rows = list.slice(start, start + PAGE);
+  const body = $('registryBody');
 
-function updateStatsBadge() {
-  const badge = document.getElementById('statsBadge');
-  if (!badge) return;
-  const blView = document.getElementById('blacklistView');
-  const candView = document.getElementById('candidatesView');
-  if (blView && !blView.hidden) badge.textContent = blacklistList().length + ' rejected';
-  else if (candView && !candView.hidden) badge.textContent = candidatesViewList().length + ' candidates';
-  else badge.textContent = journals.length + ' journals';
-}
-
-function setView(view) {
-  const isCand = view === 'candidates';
-  const isBl = view === 'blacklist';
-  document.getElementById('registryView').hidden = isCand || isBl;
-  document.getElementById('candidatesView').hidden = !isCand;
-  document.getElementById('blacklistView').hidden = !isBl;
-  const tabs = {
-    registry: document.getElementById('tabRegistry'),
-    candidates: document.getElementById('tabCandidates'),
-    blacklist: document.getElementById('tabBlacklist')
-  };
-  Object.keys(tabs).forEach(k => {
-    tabs[k].classList.toggle('active', k === view);
-    tabs[k].setAttribute('aria-selected', String(k === view));
+  // sort arrows
+  document.querySelectorAll('#registryTable thead th.sortable').forEach(th => {
+    const a = th.querySelector('.arrow');
+    a.textContent = th.dataset.sort === regState.sort ? (regState.dir === 'asc' ? '↑' : '↓') : '';
   });
-  updateStatsBadge();
-  if (isCand) renderCandTable();
-  else if (isBl) renderBlTable();
-  else renderTable();
-  const hash = isCand ? '#candidates' : (isBl ? '#blacklist' : '');
-  history.replaceState(null, '', hash || (location.pathname + location.search));
-}
 
-document.querySelectorAll('.view-tab').forEach(btn => {
-  btn.addEventListener('click', () => setView(btn.dataset.view));
-});
-document.getElementById('candSearchInput').addEventListener('input', function() {
-  candSearch = this.value;
-  applyCandFilter();
-});
-document.getElementById('blSearchInput').addEventListener('input', function() {
-  blSearch = this.value;
-  applyBlFilter();
-});
-if (location.hash === '#candidates') setView('candidates');
-else if (location.hash === '#blacklist') setView('blacklist');
-
-function populatePublishers() {
-  const pubs = [...new Set(journals.map(j => j.publisher).filter(Boolean))].sort();
-  const sel = document.getElementById('publisherFilter');
-  pubs.forEach(p => {
-    const opt = document.createElement('option');
-    opt.value = p;
-    opt.textContent = p;
-    sel.appendChild(opt);
-  });
-}
-
-// Sorting
-let sortState = {};
-function toggleSort(field) {
-  if (sortField === field) {
-    sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+  if (!rows.length) {
+    body.innerHTML = `<tr><td colspan="6" class="empty">No journals match these filters.</td></tr>`;
   } else {
-    sortField = field;
-    sortDir = 'asc';
-  }
-  updateSortIndicators();
-  renderTable();
-}
-
-function updateSortIndicators() {
-  document.querySelectorAll('thead th[data-sort]').forEach(th => {
-    const field = th.dataset.sort;
-    const arrow = th.querySelector('.sort-arrow');
-    th.classList.remove('sort-active');
-    if (field === sortField) {
-      th.classList.add('sort-active');
-      arrow.textContent = sortDir === 'asc' ? ' ▲' : ' ▼';
-    } else {
-      arrow.textContent = '';
-    }
-  });
-}
-
-// Filter + Search + Sort
-function applyFilters() {
-  let result = [...journals];
-
-  // Type filter
-  if (currentFilter !== 'all') {
-    result = result.filter(j => j.data_journal_type === currentFilter);
-  }
-
-  // Publisher filter
-  if (currentPublisher) {
-    result = result.filter(j => j.publisher === currentPublisher);
-  }
-
-  // Search
-  if (currentSearch) {
-    const q = currentSearch.toLowerCase();
-    result = result.filter(j =>
-      (j.ISSN && j.ISSN.toLowerCase().includes(q)) ||
-      (j.journal_title && j.journal_title.toLowerCase().includes(q)) ||
-      (j.publisher && j.publisher.toLowerCase().includes(q))
-    );
-  }
-
-  // Sort
-  if (sortField) {
-    result.sort((a, b) => {
-      let aVal = (a[sortField] || '').toLowerCase();
-      let bVal = (b[sortField] || '').toLowerCase();
-      if (aVal < bVal) return sortDir === 'asc' ? -1 : 1;
-      if (aVal > bVal) return sortDir === 'asc' ? 1 : -1;
-      return 0;
+    body.innerHTML = rows.map(j => {
+      const prov = provenance[j.ISSN];
+      const heritage = prov ? `${shortDate(prov.added_at)} · ${prov.added_by}` : 'Kindling &amp; Strecker (2022)';
+      const tip = prov ? `${prov.how} · ${prov.evidence_url || ''}` : 'Original dataset (Kindling & Strecker 2022)';
+      const t = j.data_journal_type === 'pure' ? 'pure' : 'mixed';
+      const links = [
+        j.URL ? `<a href="${esc(j.URL)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Journal ↗</a>` : '',
+        j.ISSN ? `<a href="https://doaj.org/toc/${encodeURIComponent(j.ISSN)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">DOAJ ↗</a>` : ''
+      ].join('');
+      return `<tr class="clickable" data-issn="${esc(j.ISSN)}" data-title="${esc(j.journal_title)}">
+        <td class="col-issn">${esc(j.ISSN || '—')}</td>
+        <td class="col-title">${esc(j.journal_title || '—')}</td>
+        <td class="col-publisher">${esc(j.publisher || '—')}</td>
+        <td class="col-type"><span class="type ${t}">${t}</span></td>
+        <td class="col-heritage" title="${esc(tip)}">${heritage}</td>
+        <td class="col-links">${links}</td>
+      </tr>`;
+    }).join('');
+    body.querySelectorAll('tr.clickable').forEach(tr => {
+      tr.addEventListener('click', e => {
+        if (e.target.closest('a')) return;
+        openModal(tr.dataset.issn, tr.dataset.title);
+      });
     });
   }
-
-  filtered = result;
-  currentPage = 1;
-  renderTable();
+  renderPager('registryPager', list.length, pages, regState.page, p => { regState.page = p; renderRegistry(); syncHash(); }, 'journals');
 }
 
-// Render
-function renderTable() {
-  const tbody = document.getElementById('tableBody');
-  const total = filtered.length;
-  const totalPages = Math.ceil(total / pageSize) || 1;
-  const start = (currentPage - 1) * pageSize;
-  const page = filtered.slice(start, start + pageSize);
-
-  if (page.length === 0) {
-    tbody.innerHTML = `
-      <tr><td colspan="6">
-        <div class="no-results">
-          <p>No journals match your filters</p>
-          <p class="hint">Try adjusting your search or filter criteria</p>
-        </div>
-      </td></tr>`;
-    renderPagination(totalPages, total);
-    return;
+function renderCandidates() {
+  const q = candState.q.toLowerCase();
+  const list = candidatesList().filter(c => !q ||
+    (c.issn || '').toLowerCase().includes(q) ||
+    (c.journal_title || '').toLowerCase().includes(q) ||
+    (c.publisher || '').toLowerCase().includes(q));
+  const pages = Math.max(1, Math.ceil(list.length / PAGE));
+  if (candState.page > pages) candState.page = pages;
+  const rows = list.slice((candState.page - 1) * PAGE, (candState.page - 1) * PAGE + PAGE);
+  const body = $('candBody');
+  if (!rows.length) {
+    body.innerHTML = `<tr><td colspan="6" class="empty">No candidates match this search.</td></tr>`;
+  } else {
+    body.innerHTML = rows.map(c => {
+      const hits = c.data_paper_hits || {};
+      const breakdown = PHRASES.map(p => hits[p] || 0).join(' / ');
+      const rv = reviewOf(c) || {};
+      const status = rv.status === 'unverified'
+        ? `<span class="status unverified">unverified</span><span class="reason">${esc(rv.reason || '')}</span>`
+        : `<span class="status unverified">${esc(rv.status || 'unreviewed')}</span>`;
+      const links = [
+        c.source_id ? `<a href="https://openalex.org/${esc(c.source_id)}" target="_blank" rel="noopener">OpenAlex ↗</a>` : '',
+        c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">Journal ↗</a>` : ''
+      ].join('');
+      return `<tr>
+        <td class="col-issn">${esc(c.issn || '—')}</td>
+        <td class="col-title">${esc(c.journal_title || '—')}</td>
+        <td class="col-publisher">${esc(c.publisher || '—')}</td>
+        <td><span class="evidence">${c.total_hits ?? '—'} matches<small>${breakdown} · ${c.works_count ?? '?'} works</small></span></td>
+        <td>${status}</td>
+        <td class="col-links">${links}</td>
+      </tr>`;
+    }).join('');
   }
-
-  let html = '';
-  page.forEach((j, idx) => {
-    const issn = j.ISSN || '—';
-    const title = j.journal_title || '—';
-    const publisher = j.publisher || '—';
-    const type = j.data_journal_type || '—';
-    const url = j.URL || '';
-    const rowId = 'row-' + (start + idx);
-    const prov = provenance[j.ISSN];
-    const heritageText = prov ? `${prov.added_at} · ${prov.added_by}` : 'Kindling & Strecker (2022)';
-    const heritageTip = prov ? `${prov.how} · ${prov.evidence_url || ''}` : 'Original dataset (Kindling & Strecker 2022)';
-    const safeTitle = title.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const safeIssn = issn.replace(/"/g, '&quot;');
-    html += `<tr id="${rowId}" data-issn="${safeIssn}" data-title="${safeTitle}">
-      <td class="col-issn">${issn}</td>
-      <td class="col-title">${title}</td>
-      <td class="col-publisher">${publisher}</td>
-      <td class="col-type"><span class="type-badge ${type}">${type}</span></td>
-      <td class="col-heritage"><span class="heritage${prov ? ' new' : ''}" title="${esc(heritageTip)}">${esc(heritageText)}</span></td>
-      <td class="col-url">${url ? `<a href="${url}" target="_blank" class="visit-link" onclick="event.stopPropagation()">Visit →</a>` : '—'}</td>
-    </tr>`;
-  });
-  tbody.innerHTML = html;
-  renderPagination(totalPages, total);
+  renderPager('candPager', list.length, pages, candState.page, p => { candState.page = p; renderCandidates(); }, 'candidates');
 }
 
-function renderPagination(totalPages, total) {
-  // Attach row click handlers
-  document.querySelectorAll('#tableBody tr[id^="row-"]').forEach(row => {
-    row.addEventListener('click', function(e) {
-      if (e.target.closest('.visit-link')) return;
-      const issn = this.dataset.issn;
-      const title = this.dataset.title;
-      openModal(issn, title);
-    });
-  });
-
-  const el = document.getElementById('pagination');
-  if (totalPages <= 1) { el.innerHTML = ''; return; }
-
-  let html = '';
-  html += `<button class="page-btn" onclick="goPage(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''}>‹</button>`;
-
-  let startP = Math.max(1, currentPage - 2);
-  let endP = Math.min(totalPages, startP + 4);
-  if (endP - startP < 4) startP = Math.max(1, endP - 4);
-
-  for (let i = startP; i <= endP; i++) {
-    html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goPage(${i})">${i}</button>`;
+function renderBlacklist() {
+  const q = blState.q.toLowerCase();
+  const list = blacklistList().filter(c => !q ||
+    (c.issn || '').toLowerCase().includes(q) ||
+    (c.journal_title || '').toLowerCase().includes(q) ||
+    (c.publisher || '').toLowerCase().includes(q) ||
+    ((reviewOf(c) || {}).reason || '').toLowerCase().includes(q));
+  const pages = Math.max(1, Math.ceil(list.length / PAGE));
+  if (blState.page > pages) blState.page = pages;
+  const rows = list.slice((blState.page - 1) * PAGE, (blState.page - 1) * PAGE + PAGE);
+  const body = $('blBody');
+  if (!rows.length) {
+    body.innerHTML = `<tr><td colspan="5" class="empty">No rejected candidates match this search.</td></tr>`;
+  } else {
+    body.innerHTML = rows.map(c => {
+      const rv = reviewOf(c) || {};
+      return `<tr>
+        <td class="col-issn">${esc(c.issn || '—')}</td>
+        <td class="col-title">${esc(c.journal_title || '—')}</td>
+        <td class="col-publisher">${esc(c.publisher || '—')}</td>
+        <td class="td-small">${esc(shortDate(rv.reviewed) || '—')}</td>
+        <td class="reason">${esc(rv.reason || '—')}</td>
+      </tr>`;
+    }).join('');
   }
+  renderPager('blPager', list.length, pages, blState.page, p => { blState.page = p; renderBlacklist(); }, 'rejected');
+}
 
-  html += `<button class="page-btn" onclick="goPage(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''}>›</button>`;
-  html += `<span class="page-info">${total} journals</span>`;
+function renderPager(elId, total, pages, current, go, label) {
+  const el = $(elId);
+  let html = `<span>${total} ${label}</span>`;
+  if (pages > 1) {
+    let p = '';
+    p += `<button onclick="(${go.toString()})(${current - 1})" ${current <= 1 ? 'disabled' : ''} aria-label="Previous page">‹</button>`;
+    let a = Math.max(1, current - 2), b = Math.min(pages, a + 4);
+    if (b - a < 4) a = Math.max(1, b - 4);
+    for (let i = a; i <= b; i++) p += `<button class="${i === current ? 'active' : ''}" onclick="(${go.toString()})(${i})">${i}</button>`;
+    p += `<button onclick="(${go.toString()})(${current + 1})" ${current >= pages ? 'disabled' : ''} aria-label="Next page">›</button>`;
+    html = `<span>${total} ${label}</span><span class="pages">${p}</span>`;
+  }
   el.innerHTML = html;
 }
 
-function goPage(p) {
-  const totalPages = Math.ceil(filtered.length / pageSize) || 1;
-  if (p < 1 || p > totalPages) return;
-  currentPage = p;
-  renderTable();
-}
-
-// Event listeners
-document.getElementById('searchInput').addEventListener('input', function() {
-  currentSearch = this.value;
-  applyFilters();
-});
-
-document.querySelectorAll('.filter-pill').forEach(btn => {
-  btn.addEventListener('click', function() {
-    document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
-    this.classList.add('active');
-    currentFilter = this.dataset.filter;
-    applyFilters();
-  });
-});
-
-document.getElementById('publisherFilter').addEventListener('change', function() {
-  currentPublisher = this.value;
-  applyFilters();
-});
-
-document.querySelectorAll('thead th[data-sort]').forEach(th => {
-  th.addEventListener('click', () => {
-    const field = th.dataset.sort;
-    if (field) toggleSort(field);
-  });
-});
-
-// Modal
-function openModal(issn, rawTitle) {
-  const title = rawTitle.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-  const j = journals.find(j => j.ISSN === issn && j.journal_title === title);
+/* ---------- modal ---------- */
+function openModal(issn, title) {
+  const j = journals.find(x => x.ISSN === issn && x.journal_title === title);
   if (!j) return;
-
-  document.getElementById('modalTitle').textContent = j.journal_title || 'Journal';
-  const body = document.getElementById('modalBody');
-
-  const typeClass = j.data_journal_type || '—';
+  $('modalTitle').textContent = j.journal_title || 'Journal';
   const prov = provenance[j.ISSN];
-  const sourceSection = prov
-    ? `
-    <div class="modal-section">
-      <h4>Entry provenance</h4>
-      <div class="detail-source">
-        Added <strong>${esc(prov.added_at || '—')}</strong> by <strong>${esc(prov.added_by || '—')}</strong><br>
-        How: ${esc(prov.how || '—')}<br>
-        ${prov.evidence_url ? `Evidence: <a href="${esc(prov.evidence_url)}" target="_blank">${esc(prov.evidence_url)}</a><br>` : ''}
-        ${prov.evidence_quote ? `<em>“${esc(prov.evidence_quote)}”</em>` : ''}
-      </div>
-      <a href="https://github.com/harrytyp/data-journals/edit/main/data_journals_characteristics.csv" target="_blank" class="edit-link">
-        ✎ Suggest an edit
-      </a>
-    </div>`
-    : `
-    <div class="modal-section">
-      <h4>Source</h4>
-      <div class="detail-source">
-        Entry from <a href="https://doi.org/10.5281/zenodo.7082126" target="_blank">Kindling &amp; Strecker (2022)</a>.
-        Last updated via <a href="https://github.com/harrytyp/data-journals" target="_blank">GitHub</a>.
-      </div>
-      <a href="https://github.com/harrytyp/data-journals/edit/main/data_journals_characteristics.csv" target="_blank" class="edit-link">
-        ✎ Suggest an edit
-      </a>
-    </div>`;
-  body.innerHTML = `
-    <div class="detail-grid">
-      <div class="detail-label">ISSN</div>
-      <div class="detail-value" style="font-family:var(--font-mono)">${j.ISSN || '—'}</div>
-
-      <div class="detail-label">Title</div>
-      <div class="detail-value">${j.journal_title || '—'}</div>
-
-      <div class="detail-label">Publisher</div>
-      <div class="detail-value">${j.publisher || '—'}</div>
-
-      <div class="detail-label">Type</div>
-      <div class="detail-value"><span class="type-badge ${typeClass}">${typeClass}</span></div>
-
-      <div class="detail-label">URL</div>
-      <div class="detail-value">${j.URL ? `<a href="${j.URL}" target="_blank">${j.URL}</a>` : '—'}</div>
-    </div>
-
-    <div class="modal-section">
-      <h4>Classification</h4>
-      <div class="detail-source">
-        <strong>${j.data_journal_type === 'pure' ? 'Pure' : 'Mixed'} data journal.</strong>
-        ${j.data_journal_type === 'pure'
-          ? 'This journal has a strong focus on publishing data papers.'
-          : 'This journal publishes data papers alongside other publication types.'}
-      </div>
-    </div>
-
-    ${sourceSection}
+  const t = j.data_journal_type === 'pure' ? 'pure' : 'mixed';
+  let provBlock;
+  if (prov) {
+    provBlock = `
+      <div class="modal-section">
+        <h4>Heritage</h4>
+        <p>Added ${esc(prov.added_at || '—')} by ${esc(prov.added_by || '—')} — ${esc(prov.how || '—')}.</p>
+        ${prov.evidence_url ? `<p>Evidence: <a href="${esc(prov.evidence_url)}" target="_blank" rel="noopener">${esc(prov.evidence_url)}</a></p>` : ''}
+        ${prov.evidence_quote ? `<blockquote>${esc(prov.evidence_quote)}</blockquote>` : ''}
+        <a class="edit-link" href="https://github.com/harrytyp/data-journals/edit/main/data_journals_characteristics.csv" target="_blank" rel="noopener">Edit on GitHub ↗</a>
+      </div>`;
+  } else {
+    provBlock = `
+      <div class="modal-section">
+        <h4>Source</h4>
+        <p>Entry from Kindling &amp; Strecker (2022). Updated via <a href="https://github.com/harrytyp/data-journals" target="_blank" rel="noopener">GitHub</a>.</p>
+        <a class="edit-link" href="https://github.com/harrytyp/data-journals/edit/main/data_journals_characteristics.csv" target="_blank" rel="noopener">Edit on GitHub ↗</a>
+      </div>`;
+  }
+  $('modalBody').innerHTML = `
+    <dl class="detail-grid">
+      <dt>ISSN</dt><dd class="col-issn">${esc(j.ISSN || '—')}</dd>
+      <dt>Publisher</dt><dd>${esc(j.publisher || '—')}</dd>
+      <dt>Type</dt><dd><span class="type ${t}">${t}</span></dd>
+      <dt>Website</dt><dd>${j.URL ? `<a href="${esc(j.URL)}" target="_blank" rel="noopener">${esc(j.URL)}</a>` : '—'}</dd>
+    </dl>
+    ${provBlock}
   `;
-
-  document.getElementById('detailModal').classList.add('open');
+  $('detailModal').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
-
-document.getElementById('modalClose').addEventListener('click', closeModal);
-document.getElementById('detailModal').addEventListener('click', function(e) {
-  if (e.target === this) closeModal();
-});
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') closeModal();
-});
-
 function closeModal() {
-  document.getElementById('detailModal').classList.remove('open');
+  $('detailModal').classList.remove('open');
   document.body.style.overflow = '';
 }
 
-// Init sort display
-updateSortIndicators();
+/* ---------- views & hash state ---------- */
+function setView(v) {
+  view = v;
+  ['registry', 'candidates', 'blacklist'].forEach(k => {
+    $(k + 'View').hidden = k !== v;
+    const tab = $('tab' + k.charAt(0).toUpperCase() + k.slice(1));
+    tab.classList.toggle('active', k === v);
+    tab.setAttribute('aria-selected', String(k === v));
+  });
+  renderActive();
+  syncHash();
+}
+function renderActive() {
+  if (view === 'registry') renderRegistry();
+  else if (view === 'candidates') renderCandidates();
+  else renderBlacklist();
+}
+function buildHash() {
+  const params = new URLSearchParams();
+  if (view === 'registry') {
+    if (regState.q) params.set('q', regState.q);
+    if (regState.type !== 'all') params.set('type', regState.type);
+    if (regState.pub) params.set('publisher', regState.pub);
+  } else {
+    const q = view === 'candidates' ? candState.q : blState.q;
+    if (q) params.set('q', q);
+  }
+  const s = params.toString();
+  return '#' + view + (s ? '?' + s : '');
+}
+let syncing = false;
+function syncHash() {
+  if (syncing) return;
+  history.replaceState(null, '', location.pathname + location.search + buildHash());
+}
+function applyHash() {
+  const raw = location.hash.replace(/^#/, '') || 'registry';
+  const [v, qs] = raw.split('?');
+  const params = new URLSearchParams(qs || '');
+  const q = params.get('q') || '';
+  if (v === 'candidates') { candState.q = q; candState.page = 1; $('candSearch').value = q; view = 'candidates'; }
+  else if (v === 'blacklist') { blState.q = q; blState.page = 1; $('blSearch').value = q; view = 'blacklist'; }
+  else {
+    view = 'registry';
+    regState.q = q; regState.page = 1;
+    regState.type = params.get('type') || 'all';
+    regState.pub = params.get('publisher') || '';
+    $('regSearch').value = q;
+    document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('active', b.dataset.type === regState.type));
+    $('pubFilter').value = regState.pub;
+  }
+  setViewFromState();
+}
+function setViewFromState() {
+  syncing = true;
+  setView(view);
+  syncing = false;
+}
+
+/* ---------- events ---------- */
+function bind() {
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setView(t.dataset.view)));
+
+  $('regSearch').addEventListener('input', e => { regState.q = e.target.value; regState.page = 1; renderRegistry(); syncHash(); });
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.seg button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    regState.type = b.dataset.type; regState.page = 1; renderRegistry(); syncHash();
+  }));
+  $('pubFilter').addEventListener('change', e => { regState.pub = e.target.value; regState.page = 1; renderRegistry(); syncHash(); });
+  document.querySelectorAll('#registryTable thead th.sortable').forEach(th => th.addEventListener('click', () => {
+    const f = th.dataset.sort;
+    if (regState.sort === f) regState.dir = regState.dir === 'asc' ? 'desc' : 'asc';
+    else { regState.sort = f; regState.dir = 'asc'; }
+    regState.page = 1; renderRegistry(); syncHash();
+  }));
+
+  $('candSearch').addEventListener('input', e => { candState.q = e.target.value; candState.page = 1; renderCandidates(); syncHash(); });
+  $('blSearch').addEventListener('input', e => { blState.q = e.target.value; blState.page = 1; renderBlacklist(); syncHash(); });
+
+  $('modalClose').addEventListener('click', closeModal);
+  $('detailModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  window.addEventListener('hashchange', applyHash);
+}
+
+/* ---------- data ---------- */
+function populatePublishers() {
+  const sel = $('pubFilter');
+  [...new Set(journals.map(j => j.publisher).filter(Boolean))].sort().forEach(p => {
+    const o = document.createElement('option');
+    o.value = p; o.textContent = p;
+    sel.appendChild(o);
+  });
+}
+
+Promise.all([
+  fetch('data/journals.json').then(r => r.json()),
+  fetch('data/candidates.json').then(r => r.json()).catch(() => ({ candidates: [] })),
+  fetch('data/candidate_review.json').then(r => r.json()).catch(() => ({ reviews: [] })),
+  fetch('data/registry_provenance.json').then(r => r.json()).catch(() => ({ entries: {} }))
+]).then(([js, cd, rv, pv]) => {
+  journals = js || [];
+  candidates = (cd && cd.candidates) || [];
+  (rv && rv.reviews || []).forEach(r => { reviewByIssn[r.issn] = r; });
+  provenance = (pv && pv.entries) || {};
+  if (pv && pv.updated) { $('lastUpdate').textContent = pv.updated; $('citeVersion').textContent = pv.updated; }
+  populatePublishers();
+  bind();
+  applyHash();
+}).catch(err => {
+  document.querySelector('main .wrap, main').insertAdjacentHTML('afterbegin',
+    `<p style="color:#b91c1c;padding:16px 0">Could not load registry data: ${esc(err.message || err)}</p>`);
+  console.error(err);
+});
 </script>
 </body>
 </html>
