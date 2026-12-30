@@ -1020,5 +1020,75 @@
     "publisher": "DARIAH ERIC",
     "URL": "https://transformations.episciences.org/",
     "data_journal_type": "mixed"
+  },
+  {
+    "ISSN": "2096-2223",
+    "journal_title": "China Scientific Data",
+    "publisher": "Computer Network Information Center (Chinese Academy of Sciences)",
+    "URL": "https://www.sciengine.com/CSD/home",
+    "data_journal_type": "pure"
+  },
+  {
+    "ISSN": "2995-4274",
+    "journal_title": "IEEE Data Descriptions",
+    "publisher": "IEEE",
+    "URL": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=10347231",
+    "data_journal_type": "pure"
+  },
+  {
+    "ISSN": "1313-2970",
+    "journal_title": "ZooKeys",
+    "publisher": "Pensoft Publishers",
+    "URL": "https://zookeys.pensoft.net/",
+    "data_journal_type": "mixed"
+  },
+  {
+    "ISSN": "2218-1989",
+    "journal_title": "Metabolites",
+    "publisher": "MDPI",
+    "URL": "https://www.mdpi.com/journal/metabolites",
+    "data_journal_type": "mixed"
+  },
+  {
+    "ISSN": "2772-6940",
+    "journal_title": "Animal - Open Space",
+    "publisher": "Elsevier",
+    "URL": "https://www.sciencedirect.com/journal/animal-open-space",
+    "data_journal_type": "mixed"
+  },
+  {
+    "ISSN": "2731-6955",
+    "journal_title": "Discover Data",
+    "publisher": "Springer Nature",
+    "URL": "https://link.springer.com/journal/44248",
+    "data_journal_type": "mixed"
+  },
+  {
+    "ISSN": "1572-1701",
+    "journal_title": "TSEG/ Low Countries Journal of Social and Economic History",
+    "publisher": "International Institute of Social History",
+    "URL": "https://www.tseg.nl/",
+    "data_journal_type": "mixed"
+  },
+  {
+    "ISSN": "2063-7330",
+    "journal_title": "KOME",
+    "publisher": "Hungarian Communication Studies Association",
+    "URL": "http://komejournal.com/",
+    "data_journal_type": "mixed"
+  },
+  {
+    "ISSN": "1005-0094",
+    "journal_title": "Biodiversity Science",
+    "publisher": "Biodiversity Science",
+    "URL": "https://www.biodiversity-science.net/",
+    "data_journal_type": "mixed"
+  },
+  {
+    "ISSN": "1018-4171",
+    "journal_title": "Arachnologische Mitteilungen Arachnology Letters",
+    "publisher": "Arachnologische Gesellschaft",
+    "URL": "https://arages.de/en/journal/arachnology-letters",
+    "data_journal_type": "mixed"
   }
 ]

@@ -136,6 +136,19 @@ header {
 }
 .hits-total { font-family: var(--font-mono); font-weight: 600; color: var(--color-ink); }
 .hits-breakdown { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--color-muted); white-space: nowrap; }
+.status-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+.status-badge.verified { background: rgba(74,222,128,0.12); color: #4ade80; border: 1px solid rgba(74,222,128,0.35); }
+.status-badge.unverified { background: rgba(251,191,36,0.10); color: #fbbf24; border: 1px solid rgba(251,191,36,0.35); }
+.review-note { display: block; font-size: 11px; color: var(--color-muted); margin-top: 4px; max-width: 320px; white-space: normal; }
 
 /* Hero */
 .hero {
@@ -572,6 +585,7 @@ tbody tr:hover .row-hint { opacity: 1; }
   <div class="view-tabs" role="tablist">
     <button class="view-tab active" id="tabRegistry" data-view="registry" role="tab" aria-selected="true">Registry<span class="tab-count" id="tabRegistryCount">—</span></button>
     <button class="view-tab" id="tabCandidates" data-view="candidates" role="tab" aria-selected="false">Candidates<span class="tab-count" id="tabCandidatesCount">—</span></button>
+    <button class="view-tab" id="tabBlacklist" data-view="blacklist" role="tab" aria-selected="false">Blacklist<span class="tab-count" id="tabBlacklistCount">—</span></button>
   </div>
 
   <!-- Registry view -->
@@ -644,6 +658,7 @@ tbody tr:hover .row-hint { opacity: 1; }
               <th title="Matching works per phrase: descriptor / paper / article / note">Data-paper works</th>
               <th>Works</th>
               <th>Share</th>
+              <th>Review</th>
               <th>Source</th>
             </tr>
           </thead>
@@ -651,6 +666,37 @@ tbody tr:hover .row-hint { opacity: 1; }
         </table>
       </div>
       <div class="pagination" id="candPagination"></div>
+    </div>
+  </div>
+
+  <!-- Blacklist view -->
+  <div id="blacklistView" hidden>
+    <div class="hero">
+      <h2>Rejected Candidates (Blacklist)</h2>
+      <p>Transparent record of discovery candidates that failed verification: no named data-paper article type on the author-guideline pages checked, or the site was unreachable and no positive evidence was found. These journals are not in the registry.</p>
+    </div>
+    <div class="search-section">
+      <div class="search-wrapper">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" class="search-input" id="blSearchInput" placeholder="Search rejected candidates by title, ISSN, or publisher..." autocomplete="off">
+      </div>
+    </div>
+    <div class="table-container">
+      <div class="table-wrapper">
+        <table id="blacklistTable">
+          <thead>
+            <tr>
+              <th>ISSN</th>
+              <th>Journal</th>
+              <th>Publisher</th>
+              <th>Reviewed</th>
+              <th>Reason</th>
+            </tr>
+          </thead>
+          <tbody id="blTableBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="blPagination"></div>
     </div>
   </div>
 
@@ -707,17 +753,53 @@ let candidates = [];
 let candFiltered = [];
 let candPage = 1;
 let candSearch = '';
+let blFiltered = [];
+let blPage = 1;
+let blSearch = '';
+let reviewByIssn = {};
+let provenance = {};
+
+function reviewOf(c) {
+  return reviewByIssn[c.issn] || null;
+}
+function candidatesViewList() {
+  return candidates.filter(c => { const r = reviewOf(c); return !r || r.status !== 'rejected'; });
+}
+function blacklistList() {
+  return candidates.filter(c => { const r = reviewOf(c); return r && r.status === 'rejected'; });
+}
+
+function refreshReviewDerived() {
+  document.getElementById('tabCandidatesCount').textContent = candidatesViewList().length;
+  document.getElementById('tabBlacklistCount').textContent = blacklistList().length;
+  updateStatsBadge();
+  applyCandFilter();
+  applyBlFilter();
+}
 
 fetch('data/candidates.json')
   .then(r => r.json())
   .then(d => {
     candidates = Array.isArray(d) ? d : (d.candidates || []);
-    candFiltered = candidates;
-    document.getElementById('tabCandidatesCount').textContent = candidates.length;
+    candFiltered = candidatesViewList();
+    blFiltered = blacklistList();
+    document.getElementById('tabCandidatesCount').textContent = candFiltered.length;
+    document.getElementById('tabBlacklistCount').textContent = blFiltered.length;
     updateStatsBadge();
     renderCandTable();
+    renderBlTable();
   })
   .catch(err => { console.error(err); });
+
+Promise.all([
+  fetch('data/candidate_review.json').then(r => r.json()).catch(() => null),
+  fetch('data/registry_provenance.json').then(r => r.json()).catch(() => null)
+]).then(([rev, prov]) => {
+  reviewByIssn = {};
+  ((rev && rev.reviews) || []).forEach(r => { reviewByIssn[r.issn] = r; });
+  provenance = (prov && prov.entries) || {};
+  refreshReviewDerived();
+});
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
@@ -725,7 +807,7 @@ function esc(s) {
 }
 
 function applyCandFilter() {
-  let result = [...candidates];
+  let result = [...candidatesViewList()];
   if (candSearch) {
     const q = candSearch.toLowerCase();
     result = result.filter(c =>
@@ -750,7 +832,7 @@ function renderCandTable() {
   const page = candFiltered.slice(start, start + pageSize);
 
   if (page.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7"><div class="no-results"><p>No candidates match your search</p><p class="hint">Try a different title, ISSN or publisher</p></div></td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8"><div class="no-results"><p>No candidates match your search</p><p class="hint">Try a different title, ISSN or publisher</p></div></td></tr>`;
     renderCandPagination(totalPages, total);
     return;
   }
@@ -766,6 +848,15 @@ function renderCandTable() {
     const journalLink = c.url
       ? `<a class="visit-link" href="${esc(c.url)}" target="_blank" rel="noopener" style="margin-left:10px">Journal →</a>`
       : '';
+    const rv = reviewOf(c);
+    let reviewCell = '—';
+    if (rv && rv.status === 'verified') {
+      reviewCell = `<span class="status-badge verified">verified</span><span class="review-note">${esc(rv.data_journal_type || '')} · added to registry</span>`;
+    } else if (rv && rv.status === 'unverified') {
+      reviewCell = `<span class="status-badge unverified">unverified</span><span class="review-note">${esc(rv.reason || 'needs manual review')}</span>`;
+    } else if (rv) {
+      reviewCell = `<span class="status-badge unverified">${esc(rv.status)}</span>`;
+    }
     html += `<tr>
       <td class="col-issn">${esc(c.issn || '—')}</td>
       <td class="col-title">${esc(c.journal_title || '—')}</td>
@@ -773,6 +864,7 @@ function renderCandTable() {
       <td><span class="hits-total">${c.total_hits ?? '—'}</span><span class="hits-breakdown">${breakdown}</span></td>
       <td>${c.works_count ?? '—'}</td>
       <td>${c.hit_share_pct != null ? c.hit_share_pct + '%' : '—'}</td>
+      <td>${reviewCell}</td>
       <td class="col-url">${source}${journalLink}</td>
     </tr>`;
   });
@@ -804,25 +896,106 @@ function candGoPage(p) {
   renderCandTable();
 }
 
+// --- Blacklist ---
+function applyBlFilter() {
+  let result = [...blacklistList()];
+  if (blSearch) {
+    const q = blSearch.toLowerCase();
+    result = result.filter(c =>
+      (c.issn && c.issn.toLowerCase().includes(q)) ||
+      (c.journal_title && c.journal_title.toLowerCase().includes(q)) ||
+      (c.publisher && c.publisher.toLowerCase().includes(q)) ||
+      (((reviewOf(c) || {}).reason || '').toLowerCase().includes(q))
+    );
+  }
+  blFiltered = result;
+  blPage = 1;
+  renderBlTable();
+}
+
+function renderBlTable() {
+  const tbody = document.getElementById('blTableBody');
+  if (!tbody) return;
+  const total = blFiltered.length;
+  const totalPages = Math.ceil(total / pageSize) || 1;
+  if (blPage > totalPages) blPage = totalPages;
+  const start = (blPage - 1) * pageSize;
+  const page = blFiltered.slice(start, start + pageSize);
+  if (page.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5"><div class="no-results"><p>No rejected candidates match your search</p><p class="hint">Try a different title, ISSN or publisher</p></div></td></tr>`;
+    renderBlPagination(totalPages, total);
+    return;
+  }
+  let html = '';
+  page.forEach(c => {
+    const rv = reviewOf(c) || {};
+    html += `<tr>
+      <td class="col-issn">${esc(c.issn || '—')}</td>
+      <td class="col-title">${esc(c.journal_title || '—')}</td>
+      <td class="col-publisher">${esc(c.publisher || '—')}</td>
+      <td>${esc(rv.reviewed || '—')}</td>
+      <td><span class="review-note">${esc(rv.reason || '—')}</span></td>
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+  renderBlPagination(totalPages, total);
+}
+
+function renderBlPagination(totalPages, total) {
+  const el = document.getElementById('blPagination');
+  if (!el) return;
+  if (totalPages <= 1) { el.innerHTML = `<span class="page-info">${total} rejected</span>`; return; }
+  let html = '';
+  html += `<button class="page-btn" onclick="blGoPage(${blPage - 1})" ${blPage <= 1 ? 'disabled' : ''}>‹</button>`;
+  let startP = Math.max(1, blPage - 2);
+  let endP = Math.min(totalPages, startP + 4);
+  if (endP - startP < 4) startP = Math.max(1, endP - 4);
+  for (let i = startP; i <= endP; i++) {
+    html += `<button class="page-btn ${i === blPage ? 'active' : ''}" onclick="blGoPage(${i})">${i}</button>`;
+  }
+  html += `<button class="page-btn" onclick="blGoPage(${blPage + 1})" ${blPage >= totalPages ? 'disabled' : ''}>›</button>`;
+  html += `<span class="page-info">${total} rejected</span>`;
+  el.innerHTML = html;
+}
+
+function blGoPage(p) {
+  const totalPages = Math.ceil(blFiltered.length / pageSize) || 1;
+  if (p < 1 || p > totalPages) return;
+  blPage = p;
+  renderBlTable();
+}
+
 function updateStatsBadge() {
-  const view = document.getElementById('candidatesView');
-  const isCand = view && !view.hidden;
   const badge = document.getElementById('statsBadge');
   if (!badge) return;
-  badge.textContent = isCand ? (candidates.length + ' candidates') : (journals.length + ' journals');
+  const blView = document.getElementById('blacklistView');
+  const candView = document.getElementById('candidatesView');
+  if (blView && !blView.hidden) badge.textContent = blacklistList().length + ' rejected';
+  else if (candView && !candView.hidden) badge.textContent = candidatesViewList().length + ' candidates';
+  else badge.textContent = journals.length + ' journals';
 }
 
 function setView(view) {
   const isCand = view === 'candidates';
-  document.getElementById('registryView').hidden = isCand;
+  const isBl = view === 'blacklist';
+  document.getElementById('registryView').hidden = isCand || isBl;
   document.getElementById('candidatesView').hidden = !isCand;
-  document.getElementById('tabRegistry').classList.toggle('active', !isCand);
-  document.getElementById('tabCandidates').classList.toggle('active', isCand);
-  document.getElementById('tabRegistry').setAttribute('aria-selected', String(!isCand));
-  document.getElementById('tabCandidates').setAttribute('aria-selected', String(isCand));
+  document.getElementById('blacklistView').hidden = !isBl;
+  const tabs = {
+    registry: document.getElementById('tabRegistry'),
+    candidates: document.getElementById('tabCandidates'),
+    blacklist: document.getElementById('tabBlacklist')
+  };
+  Object.keys(tabs).forEach(k => {
+    tabs[k].classList.toggle('active', k === view);
+    tabs[k].setAttribute('aria-selected', String(k === view));
+  });
   updateStatsBadge();
-  if (isCand) renderCandTable(); else renderTable();
-  history.replaceState(null, '', isCand ? '#candidates' : location.pathname + location.search);
+  if (isCand) renderCandTable();
+  else if (isBl) renderBlTable();
+  else renderTable();
+  const hash = isCand ? '#candidates' : (isBl ? '#blacklist' : '');
+  history.replaceState(null, '', hash || (location.pathname + location.search));
 }
 
 document.querySelectorAll('.view-tab').forEach(btn => {
@@ -832,7 +1005,12 @@ document.getElementById('candSearchInput').addEventListener('input', function() 
   candSearch = this.value;
   applyCandFilter();
 });
+document.getElementById('blSearchInput').addEventListener('input', function() {
+  blSearch = this.value;
+  applyBlFilter();
+});
 if (location.hash === '#candidates') setView('candidates');
+else if (location.hash === '#blacklist') setView('blacklist');
 
 function populatePublishers() {
   const pubs = [...new Set(journals.map(j => j.publisher).filter(Boolean))].sort();
@@ -1028,6 +1206,32 @@ function openModal(issn, rawTitle) {
   const body = document.getElementById('modalBody');
 
   const typeClass = j.data_journal_type || '—';
+  const prov = provenance[j.ISSN];
+  const sourceSection = prov
+    ? `
+    <div class="modal-section">
+      <h4>Entry provenance</h4>
+      <div class="detail-source">
+        Added <strong>${esc(prov.added_at || '—')}</strong> by <strong>${esc(prov.added_by || '—')}</strong><br>
+        How: ${esc(prov.how || '—')}<br>
+        ${prov.evidence_url ? `Evidence: <a href="${esc(prov.evidence_url)}" target="_blank">${esc(prov.evidence_url)}</a><br>` : ''}
+        ${prov.evidence_quote ? `<em>“${esc(prov.evidence_quote)}”</em>` : ''}
+      </div>
+      <a href="https://github.com/harrytyp/data-journals/edit/main/data_journals_characteristics.csv" target="_blank" class="edit-link">
+        ✎ Suggest an edit
+      </a>
+    </div>`
+    : `
+    <div class="modal-section">
+      <h4>Source</h4>
+      <div class="detail-source">
+        Entry from <a href="https://doi.org/10.5281/zenodo.7082126" target="_blank">Kindling &amp; Strecker (2022)</a>.
+        Last updated via <a href="https://github.com/harrytyp/data-journals" target="_blank">GitHub</a>.
+      </div>
+      <a href="https://github.com/harrytyp/data-journals/edit/main/data_journals_characteristics.csv" target="_blank" class="edit-link">
+        ✎ Suggest an edit
+      </a>
+    </div>`;
   body.innerHTML = `
     <div class="detail-grid">
       <div class="detail-label">ISSN</div>
@@ -1056,16 +1260,7 @@ function openModal(issn, rawTitle) {
       </div>
     </div>
 
-    <div class="modal-section">
-      <h4>Source</h4>
-      <div class="detail-source">
-        Entry from <a href="https://doi.org/10.5281/zenodo.7082126" target="_blank">Kindling &amp; Strecker (2022)</a>.
-        Last updated via <a href="https://github.com/harrytyp/data-journals" target="_blank">GitHub</a>.
-      </div>
-      <a href="https://github.com/harrytyp/data-journals/edit/main/data_journals_characteristics.csv" target="_blank" class="edit-link">
-        ✎ Suggest an edit
-      </a>
-    </div>
+    ${sourceSection}
   `;
 
   document.getElementById('detailModal').classList.add('open');

@@ -1,0 +1,76 @@
+{
+ "updated": "2026-12-30",
+ "note": "Who added an entry to the registry, when and how. Entries without a record here come from the original dataset (Kindling & Strecker 2022) or earlier upstream contributions.",
+ "entries": {
+  "2772-6940": {
+   "added_at": "2026-12-30",
+   "added_by": "harrytyp",
+   "how": "Discovery candidates (OpenAlex phrase evidence) → CONTRIBUTING.md check against author guidelines",
+   "evidence_url": "https://animal-journal.eu/animal-open-space/",
+   "evidence_quote": "The journal publishes three types of articles: data papers, method articles and research articles. … traditional peer review process with transparent peer review."
+  },
+  "1313-2970": {
+   "added_at": "2026-12-30",
+   "added_by": "harrytyp",
+   "how": "Discovery candidates (OpenAlex phrase evidence) → CONTRIBUTING.md check against author guidelines",
+   "evidence_url": "https://zookeys.pensoft.net/about#Author-Guidelines",
+   "evidence_quote": "Publication types: Research Papers, Review Papers, Forum Papers, Data Papers, Software Descriptions, …; Data Paper: Peer-reviewed and indexed"
+  },
+  "2995-4274": {
+   "added_at": "2026-12-30",
+   "added_by": "harrytyp",
+   "how": "Discovery candidates (OpenAlex phrase evidence) → CONTRIBUTING.md check against author guidelines",
+   "evidence_url": "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=10347231",
+   "evidence_quote": "IEEE Data Descriptions is a peer-reviewed journal that publishes short articles on all aspects of data: data descriptors, data collections, and metadata."
+  },
+  "2731-6955": {
+   "added_at": "2026-12-30",
+   "added_by": "harrytyp",
+   "how": "Discovery candidates (OpenAlex phrase evidence) → CONTRIBUTING.md check against author guidelines",
+   "evidence_url": "https://link.springer.com/journal/44248",
+   "evidence_quote": "Welcomes Data Notes submission, describes sound research datasets cross all disciplines."
+  },
+  "2063-7330": {
+   "added_at": "2026-12-30",
+   "added_by": "harrytyp",
+   "how": "Discovery candidates (OpenAlex phrase evidence) → CONTRIBUTING.md check against author guidelines",
+   "evidence_url": "http://komejournal.com/for-authors.html",
+   "evidence_quote": "The following types of manuscripts can be considered for peer-reviewed publication in KOME: original research or review articles, data papers, and conference papers (only in special issue proceedings)."
+  },
+  "2096-2223": {
+   "added_at": "2026-12-30",
+   "added_by": "harrytyp",
+   "how": "Discovery candidates (OpenAlex phrase evidence) → CONTRIBUTING.md check against author guidelines",
+   "evidence_url": "https://www.sciengine.com/CSD/home",
+   "evidence_quote": "《中国科学数据（中英文网络版）》为纯粹型数据期刊，发表的文章以数据论文为主 …… 数据论文投稿 … 经同行专家评议 … 完整的数据论文应包括数据论文和对应数据集两部分，二者通过唯一标识符（DOI）实现一致性关联"
+  },
+  "1018-4171": {
+   "added_at": "2026-12-30",
+   "added_by": "harrytyp",
+   "how": "Discovery candidates (OpenAlex phrase evidence) → CONTRIBUTING.md check against author guidelines",
+   "evidence_url": "https://arages.de/en/journal/new-data-paper",
+   "evidence_quote": "Arachnologische Gesellschaft (AraGes) is offering a new form of publication – Data Papers … Such a publication (data paper) includes one printed page in the journal with a DOI … templates for Data Papers."
+  },
+  "1572-1701": {
+   "added_at": "2026-12-30",
+   "added_by": "harrytyp",
+   "how": "Discovery candidates (OpenAlex phrase evidence) → CONTRIBUTING.md check against author guidelines",
+   "evidence_url": "https://tseg.nl/Author-Guidelines",
+   "evidence_quote": "TSEG accepts two types of data articles: 5.1 Data stage A brief discussion of a data set produced personally by the compiler …"
+  },
+  "1005-0094": {
+   "added_at": "2026-12-30",
+   "added_by": "harrytyp",
+   "how": "Discovery candidates (OpenAlex phrase evidence) → CONTRIBUTING.md check against author guidelines",
+   "evidence_url": "https://www.biodiversity-science.net/EN/article/advancedSearch.do",
+   "evidence_quote": "Article type list on the journal site: … Editorials, Forum, Data Papers, Research Bulletin, Methodologies, Technology and Methodology, Review, Data Paper …; TOC labels an article as “Data Paper”."
+  },
+  "2218-1989": {
+   "added_at": "2026-12-30",
+   "added_by": "harrytyp",
+   "how": "Discovery candidates (OpenAlex phrase evidence) → CONTRIBUTING.md check against author guidelines",
+   "evidence_url": "https://www.mdpi.com/journal/metabolites/instructions",
+   "evidence_quote": "Data descriptor: focusing on describing how the data in a dataset is collected, treated and possibly analyzed, and how to read and use the dataset. … Please use the Data Descriptor template to prepare your manuscript."
+  }
+ }
+}
