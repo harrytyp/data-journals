@@ -1,0 +1,959 @@
+{
+ "updated": "2026-12-30",
+ "criteria": "CONTRIBUTING.md: (1) peer-reviewed scholarly journal with ISSN, (2) named data-paper article type in author guidelines/article types, (3) peer review applies to data papers, (4) citable (DOI/handle); classification pure vs mixed.",
+ "summary": {
+  "candidates": 103,
+  "verified": 10,
+  "unverified": 4,
+  "rejected": 89
+ },
+ "reviews": [
+  {
+   "issn": "2548-6160",
+   "journal_title": "Proceedings of the ICECRS",
+   "publisher": "Universitas Muhammadiyah Sidoarjo",
+   "source_id": "S4210212693",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: ConnectionError); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "1545-5955",
+   "journal_title": "IEEE Transactions on Automation Science and Engineering",
+   "publisher": "Institute of Electrical and Electronics Engineers",
+   "source_id": "S34881539",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (1 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "2772-6940",
+   "journal_title": "Animal - Open Space",
+   "publisher": "Elsevier BV",
+   "source_id": "S4210194956",
+   "reviewed": "2026-12-30",
+   "status": "verified",
+   "data_journal_type": "mixed",
+   "evidence_url": "https://animal-journal.eu/animal-open-space/",
+   "evidence_quote": "The journal publishes three types of articles: data papers, method articles and research articles. … traditional peer review process with transparent peer review."
+  },
+  {
+   "issn": "2044-3994",
+   "journal_title": "International Data Privacy Law",
+   "publisher": "Oxford University Press",
+   "source_id": "S2736259308",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2535-0897",
+   "journal_title": "Biodiversity Information Science and Standards",
+   "publisher": "Pensoft Publishers",
+   "source_id": "S4210236925",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (no homepage); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "1313-2970",
+   "journal_title": "ZooKeys",
+   "publisher": "Pensoft Publishers",
+   "source_id": "S199213172",
+   "reviewed": "2026-12-30",
+   "status": "verified",
+   "data_journal_type": "mixed",
+   "evidence_url": "https://zookeys.pensoft.net/about#Author-Guidelines",
+   "evidence_quote": "Publication types: Research Papers, Review Papers, Forum Papers, Data Papers, Software Descriptions, …; Data Paper: Peer-reviewed and indexed"
+  },
+  {
+   "issn": "0885-6087",
+   "journal_title": "Hydrological Processes",
+   "publisher": "Wiley",
+   "source_id": "S75830442",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "1944-8201",
+   "journal_title": "Earthquake Spectra",
+   "publisher": "Wiley",
+   "source_id": "S117562080",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2193-9764",
+   "journal_title": "Integrating materials and manufacturing innovation",
+   "publisher": "Springer Nature",
+   "source_id": "S4210192254",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (1 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "2713-5004",
+   "journal_title": "GEO DATA",
+   "publisher": "?",
+   "source_id": "S4387288710",
+   "reviewed": "2026-12-30",
+   "status": "unverified",
+   "reason": "Journal homepage/news pages return HTTP 503; DOAJ lists it as a peer-reviewed OA earth-science journal — guidelines need a manual look."
+  },
+  {
+   "issn": "2263-0856",
+   "journal_title": "Revue française des sciences de l’information et de la communication",
+   "publisher": "Société française des sciences de l’information et de la communication",
+   "source_id": "S2738625065",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (1 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "0733-9445",
+   "journal_title": "Journal of Structural Engineering",
+   "publisher": "American Society of Civil Engineers",
+   "source_id": "S93312259",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (no homepage url); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2995-4274",
+   "journal_title": "IEEE Data Descriptions",
+   "publisher": "Institute of Electrical and Electronics Engineers",
+   "source_id": "S4404664017",
+   "reviewed": "2026-12-30",
+   "status": "verified",
+   "data_journal_type": "pure",
+   "evidence_url": "https://api.crossref.org/journals/2995-4274 (IEEE Xplore journal description)",
+   "evidence_quote": "IEEE Data Descriptions is a peer-reviewed journal that publishes short articles on all aspects of data: data descriptors, data collections, and metadata."
+  },
+  {
+   "issn": "2164-2850",
+   "journal_title": "Health Psychology and Behavioral Medicine",
+   "publisher": "Taylor & Francis",
+   "source_id": "S2738710827",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2373-9231",
+   "journal_title": "Proceedings of the Association for Information Science and Technology",
+   "publisher": "Wiley",
+   "source_id": "S4393918545",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (no homepage url); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2215-0161",
+   "journal_title": "MethodsX",
+   "publisher": "Elsevier BV",
+   "source_id": "S2898269294",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2169-3536",
+   "journal_title": "IEEE Access",
+   "publisher": "Institute of Electrical and Electronics Engineers",
+   "source_id": "S2485537415",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (1 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "1001-9294",
+   "journal_title": "Chinese Medical Sciences Journal",
+   "publisher": "?",
+   "source_id": "S4306541546",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (no homepage url); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "1866-3591",
+   "journal_title": "Earth System Science Data Discussions",
+   "publisher": "Copernicus Publications",
+   "source_id": "S2210937",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (5 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "0049-4488",
+   "journal_title": "Transportation",
+   "publisher": "Springer Science+Business Media",
+   "source_id": "S62009534",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (1 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "1466-822X",
+   "journal_title": "Global Ecology and Biogeography",
+   "publisher": "Wiley",
+   "source_id": "S169694011",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2501-1111",
+   "journal_title": "European Journal of Education Studies",
+   "publisher": "Open Access Publishing Group",
+   "source_id": "S2765047701",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (4 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "0043-8006",
+   "journal_title": "The Wordsworth Circle",
+   "publisher": "Temple University Press",
+   "source_id": "S76961920",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 404); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "0012-9623",
+   "journal_title": "Bulletin of the Ecological Society of America",
+   "publisher": "Ecological Society of America",
+   "source_id": "S4210178044",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "0965-2140",
+   "journal_title": "Addiction",
+   "publisher": "Wiley",
+   "source_id": "S70513841",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "0038-092X",
+   "journal_title": "Solar Energy",
+   "publisher": "Elsevier BV",
+   "source_id": "S5745031",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "0094-2405",
+   "journal_title": "Medical Physics",
+   "publisher": "Wiley",
+   "source_id": "S95522064",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2076-3417",
+   "journal_title": "Applied Sciences",
+   "publisher": "Multidisciplinary Digital Publishing Institute",
+   "source_id": "S4210205812",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (5 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "2731-6955",
+   "journal_title": "Discover Data",
+   "publisher": "Springer Science+Business Media",
+   "source_id": "S4387287783",
+   "reviewed": "2026-12-30",
+   "status": "verified",
+   "data_journal_type": "mixed",
+   "evidence_url": "https://link.springer.com/journal/44248",
+   "evidence_quote": "Welcomes Data Notes submission, describes sound research datasets cross all disciplines."
+  },
+  {
+   "issn": "2063-7330",
+   "journal_title": "KOME",
+   "publisher": "Hungarian Communication Studies Association",
+   "source_id": "S4210228703",
+   "reviewed": "2026-12-30",
+   "status": "verified",
+   "data_journal_type": "mixed",
+   "evidence_url": "http://komejournal.com/for-authors.html",
+   "evidence_quote": "The following types of manuscripts can be considered for peer-reviewed publication in KOME: original research or review articles, data papers, and conference papers (only in special issue proceedings)."
+  },
+  {
+   "issn": "2356-0576",
+   "journal_title": "Jurnal Bahtera - Jurnal Pendidikan Bahasa Sastra dan Budaya",
+   "publisher": "Universitas Muhammadiyah Purworejo",
+   "source_id": "S4306516601",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: SSLError); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2096-2223",
+   "journal_title": "China Scientific Data",
+   "publisher": "?",
+   "source_id": "S4387279617",
+   "reviewed": "2026-12-30",
+   "status": "verified",
+   "data_journal_type": "pure",
+   "evidence_url": "https://www.sciengine.com/CSD/home",
+   "evidence_quote": "《中国科学数据（中英文网络版）》为纯粹型数据期刊，发表的文章以数据论文为主 …… 数据论文投稿 … 经同行专家评议 … 完整的数据论文应包括数据论文和对应数据集两部分，二者通过唯一标识符（DOI）实现一致性关联"
+  },
+  {
+   "issn": "2163-8306",
+   "journal_title": "CPT: Pharmacometrics & Systems Pharmacology",
+   "publisher": "Wiley",
+   "source_id": "S4210231731",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2330-1635",
+   "journal_title": "Journal of the Association for Information Science and Technology",
+   "publisher": "Wiley",
+   "source_id": "S4210197613",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2057-3960",
+   "journal_title": "npj Computational Materials",
+   "publisher": "Nature Portfolio",
+   "source_id": "S4210232664",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (4 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "0953-1513",
+   "journal_title": "Learned Publishing",
+   "publisher": "Wiley",
+   "source_id": "S29676049",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "0269-2821",
+   "journal_title": "Artificial Intelligence Review",
+   "publisher": "Springer Science+Business Media",
+   "source_id": "S122814990",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (1 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "1351-0754",
+   "journal_title": "European Journal of Soil Science",
+   "publisher": "Wiley",
+   "source_id": "S25612858",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "1389-1286",
+   "journal_title": "Computer Networks",
+   "publisher": "Elsevier BV",
+   "source_id": "S63392143",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (4 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "0149-2136",
+   "journal_title": "Journal of Petroleum Technology",
+   "publisher": "Society of Petroleum Engineers",
+   "source_id": "S105811054",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: TooManyRedirects); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "0966-6362",
+   "journal_title": "Gait & Posture",
+   "publisher": "Elsevier BV",
+   "source_id": "S156006901",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "0924-977X",
+   "journal_title": "European Neuropsychopharmacology",
+   "publisher": "Elsevier BV",
+   "source_id": "S168041952",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "1664-1078",
+   "journal_title": "Frontiers in Psychology",
+   "publisher": "Frontiers Media",
+   "source_id": "S9692511",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (5 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "0006-4971",
+   "journal_title": "Blood",
+   "publisher": "Elsevier BV",
+   "source_id": "S200071133",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "0009-4978",
+   "journal_title": "Choice Reviews Online",
+   "publisher": "Association of College and Research Libraries",
+   "source_id": "S2764375719",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 404); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2045-2322",
+   "journal_title": "Scientific Reports",
+   "publisher": "Nature Portfolio",
+   "source_id": "S196734849",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (4 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "2708-8618",
+   "journal_title": "Chemistry & Material Sciences Research Journal",
+   "publisher": "Fair East Publishers",
+   "source_id": "S4210179665",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (no homepage url); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "3007-5602",
+   "journal_title": "Computational Energy Science",
+   "publisher": "Yandy Scientific Press",
+   "source_id": "S4404662477",
+   "reviewed": "2026-12-30",
+   "status": "unverified",
+   "reason": "Homepage read timeout; article types not reachable."
+  },
+  {
+   "issn": "2070-0563",
+   "journal_title": "Исследование Земли из космоса / Earth Research from Space",
+   "publisher": "?",
+   "source_id": "S7407165924",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (no homepage url); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "3050-2934",
+   "journal_title": "Edinburgh Open Research",
+   "publisher": "University of Edinburgh",
+   "source_id": "S5407047359",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (3 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "2694-6106",
+   "journal_title": "Data Science and Informetrics",
+   "publisher": "Elsevier BV",
+   "source_id": "S4387290350",
+   "reviewed": "2026-12-30",
+   "status": "unverified",
+   "reason": "No homepage URL in OpenAlex; guidelines not reachable."
+  },
+  {
+   "issn": "2722-8169",
+   "journal_title": "CoMPHI Journal: Community Medicine and Public Health of Indonesia Journal",
+   "publisher": "?",
+   "source_id": "S4210235032",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (3 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "1167-492X",
+   "journal_title": "Préhistoires méditerranéennes/Préhistoires méditerranéennes/Préhistoire anthropologie méditerranéennes",
+   "publisher": "?",
+   "source_id": "S4306523099",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (1 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "1880-1153",
+   "journal_title": "JAMSTEC Report of Research and Development",
+   "publisher": "?",
+   "source_id": "S2764769864",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (no homepage url); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "0207-4028",
+   "journal_title": "Tikhookeanskaya Geologiya",
+   "publisher": "Yu. A. Kosygin Institute of Tectonics and Geophysics, Far Eastern Branch, RAS",
+   "source_id": "S4210213235",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (no homepage url); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2287-7835",
+   "journal_title": "Science Editing",
+   "publisher": "Korean Council of Science Editors",
+   "source_id": "S2739153651",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 503); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2475-8876",
+   "journal_title": "Japan Architectural Review",
+   "publisher": "Wiley",
+   "source_id": "S4210237295",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2304-6775",
+   "journal_title": "Publications",
+   "publisher": "Multidisciplinary Digital Publishing Institute",
+   "source_id": "S2738007992",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (5 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "2213-5960",
+   "journal_title": "Genomics Data",
+   "publisher": "Elsevier BV",
+   "source_id": "S2764425287",
+   "reviewed": "2026-12-30",
+   "status": "unverified",
+   "reason": "ScienceDirect/Elsevier blocks automated access (HTTP 403); article types not checked."
+  },
+  {
+   "issn": "0236-6495",
+   "journal_title": "Acta Botanica Hungarica",
+   "publisher": "Akadémiai Kiadó",
+   "source_id": "S41725135",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (1 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "2364-284X",
+   "journal_title": "European Data Protection Law Review",
+   "publisher": "Lexxion Verlag",
+   "source_id": "S2764998691",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (4 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "1018-4171",
+   "journal_title": "Arachnologische Mitteilungen Arachnology Letters",
+   "publisher": "Arachnologische Gesellschaft",
+   "source_id": "S4210171734",
+   "reviewed": "2026-12-30",
+   "status": "verified",
+   "data_journal_type": "mixed",
+   "evidence_url": "https://arages.de/en/journal/new-data-paper",
+   "evidence_quote": "Arachnologische Gesellschaft (AraGes) is offering a new form of publication – Data Papers … Such a publication (data paper) includes one printed page in the journal with a DOI … templates for Data Papers."
+  },
+  {
+   "issn": "1819-7140",
+   "journal_title": "Russian Journal of Pacific Geology",
+   "publisher": "Pleiades Publishing",
+   "source_id": "S39877143",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (1 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "1874-7787",
+   "journal_title": "Marine Genomics",
+   "publisher": "Elsevier BV",
+   "source_id": "S107001494",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "1572-1701",
+   "journal_title": "TSEG/ Low Countries Journal of Social and Economic History",
+   "publisher": "Utrecht University Library Open Access Journals (Publishing Services)",
+   "source_id": "S4210183623",
+   "reviewed": "2026-12-30",
+   "status": "verified",
+   "data_journal_type": "mixed",
+   "evidence_url": "https://tseg.nl/Author-Guidelines",
+   "evidence_quote": "TSEG accepts two types of data articles: 5.1 Data stage A brief discussion of a data set produced personally by the compiler …"
+  },
+  {
+   "issn": "1558-3058",
+   "journal_title": "International Journal of Architectural Heritage",
+   "publisher": "Taylor & Francis",
+   "source_id": "S37224784",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "1523-4614",
+   "journal_title": "Manufacturing & Service Operations Management",
+   "publisher": "Institute for Operations Research and the Management Sciences",
+   "source_id": "S81410195",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2212-473X",
+   "journal_title": "Computer law & security review",
+   "publisher": "Elsevier BV",
+   "source_id": "S4394735566",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (no homepage url); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "0004-9018",
+   "journal_title": "Australian Economic Review",
+   "publisher": "Wiley",
+   "source_id": "S149486094",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2338-4778",
+   "journal_title": "IDEAS: Journal on English Language Teaching and Learning, Linguistics and Literature",
+   "publisher": "Universitas Islam Negeri Palopo",
+   "source_id": "S4210231888",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: ReadTimeout); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2000-8066",
+   "journal_title": "European Journal of Psychotraumatology",
+   "publisher": "Taylor & Francis",
+   "source_id": "S2737785665",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "1126-3504",
+   "journal_title": "Plant Biosystems - An International Journal Dealing with all Aspects of Plant Biology",
+   "publisher": "Springer Science+Business Media",
+   "source_id": "S151808461",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "0167-9295",
+   "journal_title": "Earth, Moon, and Planets",
+   "publisher": "Springer Science+Business Media",
+   "source_id": "S4210188384",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (1 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "2399-4908",
+   "journal_title": "International Journal for Population Data Science",
+   "publisher": "Swansea University",
+   "source_id": "S2764528117",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (4 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "1005-0094",
+   "journal_title": "Biodiversity Science",
+   "publisher": "?",
+   "source_id": "S4210222162",
+   "reviewed": "2026-12-30",
+   "status": "verified",
+   "data_journal_type": "mixed",
+   "evidence_url": "https://www.biodiversity-science.net/EN/article/advancedSearch.do",
+   "evidence_quote": "Article type list on the journal site: … Editorials, Forum, Data Papers, Research Bulletin, Methodologies, Technology and Methodology, Review, Data Paper …; TOC labels an article as “Data Paper”."
+  },
+  {
+   "issn": "1941-7012",
+   "journal_title": "Journal of Renewable and Sustainable Energy",
+   "publisher": "American Institute of Physics",
+   "source_id": "S168707975",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2331-186X",
+   "journal_title": "Cogent Education",
+   "publisher": "Taylor & Francis",
+   "source_id": "S2764918247",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2307-4531",
+   "journal_title": "International Journal of Sciences: Basic and Applied Research",
+   "publisher": "Global Society of Scientific Research and Researchers",
+   "source_id": "S2764533852",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (5 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "0142-3312",
+   "journal_title": "Transactions of the Institute of Measurement and Control",
+   "publisher": "SAGE Publishing",
+   "source_id": "S24148485",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2662-9984",
+   "journal_title": "Discover Sustainability",
+   "publisher": "Springer Nature",
+   "source_id": "S4210179043",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (1 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "2355-9365",
+   "journal_title": "eProceedings of Engineering",
+   "publisher": "Telkom University",
+   "source_id": "S4306509624",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: ReadTimeout); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2296-701X",
+   "journal_title": "Frontiers in Ecology and Evolution",
+   "publisher": "Frontiers Media",
+   "source_id": "S2597028195",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (5 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "0148-5717",
+   "journal_title": "Sexually Transmitted Diseases",
+   "publisher": "Lippincott Williams & Wilkins",
+   "source_id": "S170339494",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "0354-9836",
+   "journal_title": "Thermal Science",
+   "publisher": "Vinča Institute of Nuclear Sciences",
+   "source_id": "S177423656",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: SSLError); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2218-1989",
+   "journal_title": "Metabolites",
+   "publisher": "Multidisciplinary Digital Publishing Institute",
+   "source_id": "S2764402194",
+   "reviewed": "2026-12-30",
+   "status": "verified",
+   "data_journal_type": "mixed",
+   "evidence_url": "https://www.mdpi.com/journal/metabolites/instructions",
+   "evidence_quote": "Data descriptor: focusing on describing how the data in a dataset is collected, treated and possibly analyzed, and how to read and use the dataset. … Please use the Data Descriptor template to prepare your manuscript."
+  },
+  {
+   "issn": "2162-237X",
+   "journal_title": "IEEE Transactions on Neural Networks and Learning Systems",
+   "publisher": "Institute of Electrical and Electronics Engineers",
+   "source_id": "S4210175523",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 404); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "1096-7192",
+   "journal_title": "Molecular Genetics and Metabolism",
+   "publisher": "Elsevier BV",
+   "source_id": "S42433034",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "1021-335X",
+   "journal_title": "Oncology Reports",
+   "publisher": "Spandidos Publishing",
+   "source_id": "S124357017",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (5 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "0006-3568",
+   "journal_title": "BioScience",
+   "publisher": "Oxford University Press",
+   "source_id": "S121830084",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "1662-453X",
+   "journal_title": "Frontiers in Neuroscience",
+   "publisher": "Frontiers Media",
+   "source_id": "S115201632",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (5 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "0020-0255",
+   "journal_title": "Information Sciences",
+   "publisher": "Elsevier BV",
+   "source_id": "S192650101",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "0009-921X",
+   "journal_title": "Clinical Orthopaedics and Related Research",
+   "publisher": "Lippincott Williams & Wilkins",
+   "source_id": "S191421250",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (1 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "1101-1262",
+   "journal_title": "European Journal of Public Health",
+   "publisher": "Oxford University Press",
+   "source_id": "S4210220588",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "1431-9276",
+   "journal_title": "Microscopy and Microanalysis",
+   "publisher": "Oxford University Press",
+   "source_id": "S98208149",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "2582-2160",
+   "journal_title": "International Journal For Multidisciplinary Research",
+   "publisher": "?",
+   "source_id": "S4210207214",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (no homepage url); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "0888-5885",
+   "journal_title": "Industrial & Engineering Chemistry Research",
+   "publisher": "American Chemical Society",
+   "source_id": "S202680183",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "1996-1073",
+   "journal_title": "Energies",
+   "publisher": "Multidisciplinary Digital Publishing Institute",
+   "source_id": "S198098182",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (5 page(s)); phrase evidence only from abstract mentions"
+  },
+  {
+   "issn": "0190-9622",
+   "journal_title": "Journal of the American Academy of Dermatology",
+   "publisher": "Elsevier BV",
+   "source_id": "S58727509",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "0041-1337",
+   "journal_title": "Transplantation",
+   "publisher": "Wolters Kluwer",
+   "source_id": "S11564597",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "0035-8711",
+   "journal_title": "Monthly Notices of the Royal Astronomical Society",
+   "publisher": "Oxford University Press",
+   "source_id": "S195663288",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "0008-5472",
+   "journal_title": "Cancer Research",
+   "publisher": "American Association for Cancer Research",
+   "source_id": "S168522863",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "0732-183X",
+   "journal_title": "Journal of Clinical Oncology",
+   "publisher": "Lippincott Williams & Wilkins",
+   "source_id": "S15137598",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "guidelines not reachable (home: HTTP 403); no positive evidence for a data-paper article type"
+  },
+  {
+   "issn": "1932-6203",
+   "journal_title": "PLoS ONE",
+   "publisher": "Public Library of Science",
+   "source_id": "S202381698",
+   "reviewed": "2026-12-30",
+   "status": "rejected",
+   "reason": "no named data-paper article type on website/author pages checked (5 page(s)); phrase evidence only from abstract mentions"
+  }
+ ]
+}
