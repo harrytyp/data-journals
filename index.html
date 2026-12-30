@@ -107,6 +107,36 @@ header {
   white-space: nowrap;
 }
 
+/* View tabs */
+.view-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px 0 28px;
+}
+.view-tab {
+  padding: 7px 16px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 500;
+  background: transparent;
+  border: 1px solid var(--color-rule-strong);
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: var(--font-sans);
+}
+.view-tab:hover { border-color: var(--color-accent); color: var(--color-ink); }
+.view-tab.active { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+.view-tab .tab-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  opacity: 0.7;
+  margin-left: 5px;
+}
+.hits-total { font-family: var(--font-mono); font-weight: 600; color: var(--color-ink); }
+.hits-breakdown { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--color-muted); white-space: nowrap; }
+
 /* Hero */
 .hero {
   text-align: center;
@@ -538,6 +568,14 @@ tbody tr:hover .row-hint { opacity: 1; }
     </div>
   </header>
 
+  <!-- View tabs -->
+  <div class="view-tabs" role="tablist">
+    <button class="view-tab active" id="tabRegistry" data-view="registry" role="tab" aria-selected="true">Registry<span class="tab-count" id="tabRegistryCount">—</span></button>
+    <button class="view-tab" id="tabCandidates" data-view="candidates" role="tab" aria-selected="false">Candidates<span class="tab-count" id="tabCandidatesCount">—</span></button>
+  </div>
+
+  <!-- Registry view -->
+  <div id="registryView">
   <!-- Hero -->
   <div class="hero">
     <h2>Registry of Data Journals</h2>
@@ -581,6 +619,40 @@ tbody tr:hover .row-hint { opacity: 1; }
     </div>
     <div class="pagination" id="pagination"></div>
   </div>
+  </div>
+
+  <!-- Candidates view -->
+  <div id="candidatesView" hidden>
+    <div class="hero">
+      <h2>Discovery Candidates</h2>
+      <p>Journals with works mentioning a data-paper article type (“data descriptor”, “data paper”, “data article”, “data note”) in title or abstract. Evidence only — every candidate still needs manual verification against the CONTRIBUTING.md criteria.</p>
+    </div>
+    <div class="search-section">
+      <div class="search-wrapper">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" class="search-input" id="candSearchInput" placeholder="Search candidates by title, ISSN, or publisher..." autocomplete="off">
+      </div>
+    </div>
+    <div class="table-container">
+      <div class="table-wrapper">
+        <table id="candidateTable">
+          <thead>
+            <tr>
+              <th>ISSN</th>
+              <th>Journal</th>
+              <th>Publisher</th>
+              <th title="Matching works per phrase: descriptor / paper / article / note">Data-paper works</th>
+              <th>Works</th>
+              <th>Share</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody id="candTableBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="candPagination"></div>
+    </div>
+  </div>
 
   <!-- Footer -->
   <footer>
@@ -620,7 +692,8 @@ fetch('data/journals.json')
   .then(r => r.json())
   .then(data => {
     journals = data;
-    document.getElementById('statsBadge').textContent = journals.length + ' journals';
+    document.getElementById('tabRegistryCount').textContent = journals.length;
+    updateStatsBadge();
     populatePublishers();
     applyFilters();
   })
@@ -628,6 +701,138 @@ fetch('data/journals.json')
     document.getElementById('statsBadge').textContent = 'Error loading data';
     console.error(err);
   });
+
+// --- Discovery candidates ---
+let candidates = [];
+let candFiltered = [];
+let candPage = 1;
+let candSearch = '';
+
+fetch('data/candidates.json')
+  .then(r => r.json())
+  .then(d => {
+    candidates = Array.isArray(d) ? d : (d.candidates || []);
+    candFiltered = candidates;
+    document.getElementById('tabCandidatesCount').textContent = candidates.length;
+    updateStatsBadge();
+    renderCandTable();
+  })
+  .catch(err => { console.error(err); });
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function applyCandFilter() {
+  let result = [...candidates];
+  if (candSearch) {
+    const q = candSearch.toLowerCase();
+    result = result.filter(c =>
+      (c.issn && c.issn.toLowerCase().includes(q)) ||
+      (c.issns && c.issns.join(' ').toLowerCase().includes(q)) ||
+      (c.journal_title && c.journal_title.toLowerCase().includes(q)) ||
+      (c.publisher && c.publisher.toLowerCase().includes(q))
+    );
+  }
+  candFiltered = result;
+  candPage = 1;
+  renderCandTable();
+}
+
+function renderCandTable() {
+  const tbody = document.getElementById('candTableBody');
+  if (!tbody) return;
+  const total = candFiltered.length;
+  const totalPages = Math.ceil(total / pageSize) || 1;
+  if (candPage > totalPages) candPage = totalPages;
+  const start = (candPage - 1) * pageSize;
+  const page = candFiltered.slice(start, start + pageSize);
+
+  if (page.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="no-results"><p>No candidates match your search</p><p class="hint">Try a different title, ISSN or publisher</p></div></td></tr>`;
+    renderCandPagination(totalPages, total);
+    return;
+  }
+
+  let html = '';
+  page.forEach(c => {
+    const hits = c.data_paper_hits || {};
+    const breakdown = ['data descriptor', 'data paper', 'data article', 'data note']
+      .map(k => hits[k] || 0).join(' / ');
+    const source = c.source_id
+      ? `<a class="visit-link" href="https://openalex.org/${esc(c.source_id)}" target="_blank" rel="noopener">OpenAlex →</a>`
+      : '—';
+    const journalLink = c.url
+      ? `<a class="visit-link" href="${esc(c.url)}" target="_blank" rel="noopener" style="margin-left:10px">Journal →</a>`
+      : '';
+    html += `<tr>
+      <td class="col-issn">${esc(c.issn || '—')}</td>
+      <td class="col-title">${esc(c.journal_title || '—')}</td>
+      <td class="col-publisher">${esc(c.publisher || '—')}</td>
+      <td><span class="hits-total">${c.total_hits ?? '—'}</span><span class="hits-breakdown">${breakdown}</span></td>
+      <td>${c.works_count ?? '—'}</td>
+      <td>${c.hit_share_pct != null ? c.hit_share_pct + '%' : '—'}</td>
+      <td class="col-url">${source}${journalLink}</td>
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+  renderCandPagination(totalPages, total);
+}
+
+function renderCandPagination(totalPages, total) {
+  const el = document.getElementById('candPagination');
+  if (!el) return;
+  if (totalPages <= 1) { el.innerHTML = `<span class="page-info">${total} candidates</span>`; return; }
+  let html = '';
+  html += `<button class="page-btn" onclick="candGoPage(${candPage - 1})" ${candPage <= 1 ? 'disabled' : ''}>‹</button>`;
+  let startP = Math.max(1, candPage - 2);
+  let endP = Math.min(totalPages, startP + 4);
+  if (endP - startP < 4) startP = Math.max(1, endP - 4);
+  for (let i = startP; i <= endP; i++) {
+    html += `<button class="page-btn ${i === candPage ? 'active' : ''}" onclick="candGoPage(${i})">${i}</button>`;
+  }
+  html += `<button class="page-btn" onclick="candGoPage(${candPage + 1})" ${candPage >= totalPages ? 'disabled' : ''}>›</button>`;
+  html += `<span class="page-info">${total} candidates</span>`;
+  el.innerHTML = html;
+}
+
+function candGoPage(p) {
+  const totalPages = Math.ceil(candFiltered.length / pageSize) || 1;
+  if (p < 1 || p > totalPages) return;
+  candPage = p;
+  renderCandTable();
+}
+
+function updateStatsBadge() {
+  const view = document.getElementById('candidatesView');
+  const isCand = view && !view.hidden;
+  const badge = document.getElementById('statsBadge');
+  if (!badge) return;
+  badge.textContent = isCand ? (candidates.length + ' candidates') : (journals.length + ' journals');
+}
+
+function setView(view) {
+  const isCand = view === 'candidates';
+  document.getElementById('registryView').hidden = isCand;
+  document.getElementById('candidatesView').hidden = !isCand;
+  document.getElementById('tabRegistry').classList.toggle('active', !isCand);
+  document.getElementById('tabCandidates').classList.toggle('active', isCand);
+  document.getElementById('tabRegistry').setAttribute('aria-selected', String(!isCand));
+  document.getElementById('tabCandidates').setAttribute('aria-selected', String(isCand));
+  updateStatsBadge();
+  if (isCand) renderCandTable(); else renderTable();
+  history.replaceState(null, '', isCand ? '#candidates' : location.pathname + location.search);
+}
+
+document.querySelectorAll('.view-tab').forEach(btn => {
+  btn.addEventListener('click', () => setView(btn.dataset.view));
+});
+document.getElementById('candSearchInput').addEventListener('input', function() {
+  candSearch = this.value;
+  applyCandFilter();
+});
+if (location.hash === '#candidates') setView('candidates');
 
 function populatePublishers() {
   const pubs = [...new Set(journals.map(j => j.publisher).filter(Boolean))].sort();
